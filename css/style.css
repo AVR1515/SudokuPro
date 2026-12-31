@@ -475,3 +475,26 @@ body.dark .modal.full{background:var(--bg)}
 .modal.full .sheet:has(.hero) .hero{margin:0 0 10px}
 .modal.full .sheet>:has(+ .btn.go),.modal.full .sheet>:has(+ .choice){margin-bottom:0}
 .modal.full .sheet>.btn.ghost{margin-top:10px}
+
+/* ====== Revisión de pantallas: inicio, retos diarios, gráficas ====== */
+.profile .bar{background:rgba(255,255,255,.28)}
+.weekgoal .bar{background:var(--tile);height:10px;border-radius:5px;margin:0}
+.weekgoal .bar i{background:linear-gradient(90deg,#2fb98a,var(--accent))}
+.weekgoal{background:var(--surface);border-radius:16px;padding:14px 18px;box-shadow:0 3px 12px rgba(30,60,110,.08);margin-top:20px}
+body.dark .weekgoal{box-shadow:none;border:1px solid var(--nav-line)}
+/* Inicio: bloque completo centrado en vertical */
+#home>:first-child{margin-top:auto}
+#home>:last-child{margin-bottom:auto}
+.home-top{margin-top:auto;margin-bottom:6px}
+.best{margin:26px 0 0;padding-top:0}
+.cta{margin:26px 0 0}
+/* Retos diarios: calendario + botón, centrados */
+#daily>:first-child{margin-top:auto}
+#daily>:last-child{margin-bottom:auto}
+#daily .page-title{margin:0 0 16px}
+.dailybox{width:100%;max-width:560px;text-align:center;margin-top:22px}
+.dtitle{font-weight:700;color:var(--muted);font-size:16px}
+.dailybox .cta{margin:12px auto 0;width:100%;font-size:21px;padding:17px}
+.cal-grid>*{min-height:0}
+#daily>.page-title{margin:auto 0 16px}
+#daily>.dailybox{margin-bottom:auto}

@@ -90,6 +90,10 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ Bienvenida, prueba de nivel, resultado, nuevo juego, menú, ajustes, importar, entrenar y pantallas de victoria/derrota ocupan toda la pantalla (sin fondo oscuro detrás)
 - ✅ Más espacio entre elementos, botón principal anclado abajo y contenido centrado en tableta
 
+## Fase 13 – Revisión de pantallas ✅
+- ✅ Inicio centrado en vertical, meta semanal en tarjeta con barra visible
+- ✅ Retos diarios centrado y con botón «Jugar el reto de hoy»
+
 ## Pendiente / ideas futuras ⬜
 **Sin servidor, aún por hacer**
 - ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16

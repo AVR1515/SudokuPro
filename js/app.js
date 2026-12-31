@@ -96,6 +96,7 @@
     const today = dkey(), done = S.daily[today];
     $('#dailyTitle').textContent = done ? '✓ ' + dayLabel(today) : dayLabel(today);
     $('#btnDaily').textContent = done ? 'Repetir' : 'Jugar';
+    $('#btnDaily2').textContent = done ? '↺ Repetir el reto de hoy' : '▶ Jugar el reto de hoy'; $('#dailyBoxTitle').textContent = done ? '✅ ¡Reto de hoy completado!' : '🎯 Tu reto de hoy te espera';
     $('#streakN').textContent = streakNow();
     $('.streak').classList.toggle('on', streakNow() > 0);
     $('#bestScore').textContent = S.best.toLocaleString('es');
@@ -849,6 +850,7 @@
   /* ---------- Eventos ---------- */
   $('#btnNew').onclick = askNew;
   $('#btnDaily').onclick = () => startDaily(dkey());
+  $('#btnDaily2').onclick = () => startDaily(dkey());
   $('#btnContinue').onclick = resume;
   $('#btnStats').onclick = () => { meSub = 'sum'; show('me'); };
   $$('#tabs button').forEach((b) => b.onclick = () => show(b.dataset.tab));
