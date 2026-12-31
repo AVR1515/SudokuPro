@@ -464,3 +464,14 @@ body.dark .modal.full{background:var(--bg)}
 .modal.full .sheet:has(.hero)>.ask+.choice,.modal.full .sheet:has(.hero)>.choice{margin-top:16px}
 .modal.full .sheet:has(.hero)>:has(+ .choice){margin-bottom:0}
 @media (min-width:700px){.modal.full .sheet{justify-content:center}.modal.full .sheet>*{flex:none}.modal.full .sheet>.btn.go{margin-top:36px}}
+
+/* ====== Centrado vertical del bloque completo (móvil, tableta y escritorio) ====== */
+.modal.full .sheet{justify-content:flex-start}
+.modal.full .sheet>:first-child{margin-top:auto!important}
+.modal.full .sheet>:last-child{margin-bottom:auto!important}
+.modal.full .sheet>.btn.go,.modal.full .sheet>.choice:first-of-type,.modal.full .sheet>.ask+.choice{margin-top:30px}
+.modal.full .sheet>.ask+.choice{margin-top:14px}
+.modal.full .sheet:has(.hero)>.choice{margin-top:14px}
+.modal.full .sheet:has(.hero) .hero{margin:0 0 10px}
+.modal.full .sheet>:has(+ .btn.go),.modal.full .sheet>:has(+ .choice){margin-bottom:0}
+.modal.full .sheet>.btn.ghost{margin-top:10px}

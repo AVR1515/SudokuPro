@@ -1,5 +1,5 @@
 /* SudokuPro – service worker: funciona sin conexión y se actualiza solo */
-const VERSION = 'sudokupro-v5';
+const VERSION = 'sudokupro-v6';
 const ASSETS = ['./', 'index.html', 'css/style.css', 'js/generator.js', 'js/hints.js', 'js/sound.js', 'js/stats.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
