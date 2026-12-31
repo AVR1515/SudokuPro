@@ -27,6 +27,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, q.url.split('?
   await p.click('#btnGear'); await p.waitForTimeout(150); await p.screenshot({ path: out + '/05-ajustes.png' }); await p.click('#sClose');
   // modo oscuro
   await p.evaluate(() => { document.body.classList.add('dark'); }); await p.screenshot({ path: out + '/06-oscuro.png' });
+  await p.click('#btnBack'); await p.screenshot({ path: out + '/12-inicio-oscuro.png' }); await p.click('#btnContinue'); await p.waitForTimeout(200);
   await p.evaluate(() => { document.body.classList.remove('dark'); });
   // victoria
   await p.evaluate(() => { const g = __sudoku.G; g.v = g.s.slice(); g.v[g.p.findIndex((x) => !x)] = 0; g.sel = g.p.findIndex((x) => !x); __sudoku.render(); __sudoku.input(g.s[g.sel]); });

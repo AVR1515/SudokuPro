@@ -309,7 +309,7 @@
   }
   function applyTheme() {
     document.body.classList.toggle('dark', !!S.settings.dark);
-    $('meta[name=theme-color]').content = S.settings.dark ? '#1b2636' : '#2e86e8';
+    $('meta[name=theme-color]').content = S.settings.dark ? '#0e0e10' : '#2e86e8';
   }
 
   function renderMe() {

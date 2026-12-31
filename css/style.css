@@ -7,12 +7,26 @@
   --bs:360px;
 }
 body.dark{
-  --bg:#121a26; --surface:#1b2636; --text:#d5deea; --muted:#8393aa;
-  --blue:#6aa3ff; --blue-d:#8db8ff; --accent:#3b82e0;
-  --line:#34455c; --line-d:#9fb2cc;
-  --sel:#2f5a8f; --peer:#24344a; --same:#2c4a70; --err-bg:#5a2a34; --err:#ff8a98;
-  --tile:#223149; --user:#7fb0ff; --given:#e8eef7; --nav-bg:#1b2636; --nav-line:#2a3a52;
+  --bg:#0e0e10; --surface:#171719; --text:#e9e9ec; --muted:#8e8e96;
+  --blue:#6cb0ff; --blue-d:#7db9ff; --accent:#3d8bf0;
+  --line:#34343a; --line-d:#b4b4bc;
+  --sel:#3a4558; --peer:#222226; --same:#2f3038; --err-bg:#4a2227; --err:#ff7b88;
+  --tile:#232327; --user:#6cb0ff; --given:#f2f2f5; --nav-bg:#121214; --nav-line:#26262a;
 }
+body.dark #home{background:var(--bg)}
+body.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.5);filter:saturate(.85) brightness(.92)}
+body.dark .cta{box-shadow:0 6px 16px rgba(0,0,0,.5)}
+body.dark .cal,body.dark .panel-card{box-shadow:none;border:1px solid var(--nav-line)}
+body.dark .sheet{border:1px solid #2c2c31;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+body.dark .modal{background:rgba(0,0,0,.65)}
+body.dark .tool{color:#b9b9c1}
+body.dark .badge{border-color:var(--surface)}
+body.dark .badge.off{background:#4a4a52;color:#ddd}
+body.dark .sw{background:#4a4a52}
+body.dark .sw.on{background:var(--accent)}
+body.dark .num{color:#9ccaff}
+body.dark .day.avail:active{background:var(--sel)}
+body.dark #board{box-shadow:0 0 0 1px #000}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -67,12 +81,13 @@ body.dark .streak svg{color:#9fb2cc}
 
 /* ---------- Juego ---------- */
 #game{background:var(--surface);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-.topbar{display:flex;align-items:center;padding:10px 18px;min-height:62px}
-.topbar::before{content:"";width:46px;order:2;flex:none}
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 18px;min-height:62px}
+.topbar .top-right{justify-self:end}
+.topbar #btnBack{justify-self:start}
 .icon-btn{width:46px;height:46px;display:grid;place-items:center;color:var(--blue)}
 .icon-btn svg{width:30px;height:30px}
 .icon-btn.flip svg{transform:scaleX(-1)}
-.progress{font-weight:800;font-size:24px;flex:1;text-align:center;white-space:nowrap}
+.progress{font-weight:800;font-size:24px;text-align:center;white-space:nowrap}
 .top-right{display:flex;align-items:center;gap:4px}
 .clock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--muted);margin-right:6px;font-size:18px}
 .gamebody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,48px);padding:0 clamp(10px,3vw,40px)}
