@@ -18,12 +18,27 @@ const sample = () => {
 (async () => {
   await new Promise((r) => srv.listen(8126, r)); const url = 'http://localhost:8126/', b = await chromium.launch(), errs = [];
   const mk = async (w, h, dsf, mobile) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, isMobile: !!mobile, hasTouch: !!mobile });
-    const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(url); await p.waitForTimeout(250); return p; };
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(url); await p.waitForTimeout(250); await p.evaluate(() => { __sudoku.S.onboarded = true; document.querySelector('#modal').classList.add('hidden'); }); return p; };
   const play = async (p, variant, diff, mode, fill = 18) => {
     await p.evaluate(([v, m]) => { __sudoku.S.prefs.variant = v; __sudoku.S.prefs.mode = m; }, [variant, mode || 'normal']);
     await p.click('#btnNew'); await p.click(`[data-lv=${diff}]`); await p.waitForTimeout(500);
     await p.evaluate((f) => { const g = __sudoku.G; const e = g.v.map((v, i) => v ? -1 : i).filter((i) => i >= 0); e.slice(0, f).forEach((i) => { g.sel = i; __sudoku.input(g.s[i]); }); g.sel = e[f + 4]; __sudoku.render(); }, fill);
     await p.waitForTimeout(900); };
+  // ----- Primera vez: bienvenida, prueba de nivel y niveles bloqueados (móvil, sin datos) -----
+  {
+    const fresh = async () => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      const q = await c.newPage(); q.on('pageerror', (e) => errs.push(e.message)); await q.goto(url); await q.waitForTimeout(400); return q; };
+    const fill = (q, keep) => q.evaluate((k) => { const g = __sudoku.G; const e = g.v.map((v, i) => v ? -1 : i).filter((i) => i >= 0); e.slice(0, e.length - k).forEach((i) => { g.sel = i; __sudoku.input(g.s[i]); }); g.sel = e[e.length - 1]; __sudoku.render(); }, keep || 0);
+    let q = await fresh(); await q.screenshot({ path: out + '/25-bienvenida-movil.png' });
+    await q.click('#wTest'); await q.waitForTimeout(150); await q.screenshot({ path: out + '/26-prueba-intro-movil.png' });
+    await q.click('#pGo'); await q.waitForTimeout(700); await fill(q, 3); await q.waitForTimeout(400); await q.screenshot({ path: out + '/27-prueba-ronda-movil.png' });
+    await fill(q, 0); await q.waitForTimeout(400); await q.screenshot({ path: out + '/28-prueba-ronda-superada-movil.png' });
+    await q.click('#pNext'); await q.waitForTimeout(700); await q.evaluate(() => { __sudoku.G.t = 9999; }); await fill(q, 0); await q.waitForTimeout(400);
+    await q.screenshot({ path: out + '/29-prueba-resultado-movil.png' });
+    await q.context().close();
+    q = await fresh(); await q.click('#wNew'); await q.waitForTimeout(150); await q.click('#btnNew'); await q.waitForTimeout(250);
+    await q.screenshot({ path: out + '/30-niveles-bloqueados-movil.png' }); await q.context().close();
+  }
   // ----- Tableta -----
   let p = await mk(1180, 820, 1.5);
   await p.evaluate(sample); await p.reload(); await p.waitForTimeout(300);

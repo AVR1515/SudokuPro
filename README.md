@@ -1,6 +1,6 @@
 # SudokuPro
 
-Sudoku **gratis, sin anuncios y sin límites**: mapas ilimitados generados en tu dispositivo, 5 niveles, variantes Diagonal y Mini 6×6, modos Contrarreloj / Sin errores / Maratón, pistas que enseñan técnicas, reto diario, estadísticas con gráficas, logros y temas. Es una **PWA**: se instala en tableta, móvil o laptop y funciona sin conexión.
+Sudoku **gratis, sin anuncios y sin límites**: mapas ilimitados generados en tu dispositivo, 5 niveles, variantes Diagonal y Mini 6×6, modos Contrarreloj / Sin errores / Maratón, pistas que enseñan técnicas, reto diario, estadísticas con gráficas, logros y temas. Progresión por niveles con prueba de nivel inicial. Es una **PWA**: se instala en tableta, móvil o laptop y funciona sin conexión.
 
 ![Juego en tableta](docs/screenshots/03-juego-tablet-pista.png)
 

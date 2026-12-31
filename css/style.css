@@ -326,3 +326,17 @@ body.cb .cell:not(.given):not(.err){font-weight:600}
   .tbl{font-size:13.5px}
   .set2 .chips.g3{width:100%}
 }
+
+.sheet .lv.locked{opacity:.6;background:transparent;border:2px dashed var(--line);cursor:not-allowed}
+.sheet .lv.locked small{font-size:12.5px}
+.unlock{background:var(--tile);border:2px solid var(--accent);border-radius:14px;padding:10px;margin:8px 0;color:var(--text)}
+.unlock b{color:var(--accent)}
+
+/* ====== Bienvenida y prueba de nivel ====== */
+.sheet .lv.big{padding:20px 18px;font-size:21px;flex-direction:column;gap:4px}
+.sheet .lv.big small{align-self:flex-start;font-size:14px}
+.plist{text-align:left;margin:6px 0 12px;padding-left:20px;color:var(--text);font-size:15px;line-height:1.5}
+.rounds{margin:8px 0;text-align:left}
+.rounds div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--nav-line);font-size:15px}
+.rounds .no span{color:var(--err)}
+body.ingame .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}

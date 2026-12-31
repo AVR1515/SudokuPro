@@ -72,6 +72,13 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ Exportar/importar progreso (código o archivo .json)
 - ✅ Pruebas automáticas: `tools/test-generator.js`, `tools/test-hints.js`, `tools/e2e.js`
 
+## Fase 10 – Progresión y prueba de nivel ✅
+- ✅ Desbloqueo por niveles: gana 3 partidas en un nivel para abrir el siguiente (con progreso y aviso al desbloquear)
+- ✅ Bienvenida: «Soy nuevo» (desde Fácil) o «Ya he jugado» (prueba de nivel)
+- ✅ Prueba de nivel adaptativa de hasta 4 rondas (Fácil → Experto): se mide tiempo y errores y se desbloquea hasta tu nivel
+- ✅ Repetir la prueba desde *Yo → Ajustes* (solo puede subir el nivel) y opción «Desbloquear todos los niveles»
+- ✅ El reto diario siempre está disponible
+
 ## Pendiente / ideas futuras ⬜
 **Sin servidor, aún por hacer**
 - ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16

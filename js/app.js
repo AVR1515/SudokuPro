@@ -20,9 +20,9 @@
   /* ---------- Almacenamiento ---------- */
   const KEY = 'sudokupro.v1';
   const defaults = () => ({
-    settings: { hlUnits: true, hlSame: true, showErr: true, autoNotes: true, limit: true, unlimitedHints: false, timer: true, quick: false,
+    settings: { unlockAll: false, hlUnits: true, hlSame: true, showErr: true, autoNotes: true, limit: true, unlimitedHints: false, timer: true, quick: false,
       sound: true, vibrate: true, music: false, themeMode: 'auto', palette: 'azul', bigDigits: false, hc: false, cb: false },
-    history: [], daily: {}, best: 0, wins: 0, streak: { last: '', n: 0, best: 0 }, game: null,
+    onboarded: false, baseLevel: 0, history: [], daily: {}, best: 0, wins: 0, streak: { last: '', n: 0, best: 0 }, game: null,
     prefs: { variant: 'classic', mode: 'normal' }, errs: {}, tech: {}, ach: {}, marathons: 0, marathonBest: 0, practiceDone: 0, replays: [],
   });
   function normalize(o) {
@@ -32,6 +32,7 @@
     s.streak = Object.assign({ last: '', n: 0, best: 0 }, s.streak);
     s.prefs = Object.assign(defaults().prefs, s.prefs);
     ['history', 'replays'].forEach((k) => { if (!Array.isArray(s[k])) s[k] = []; });
+    if (o && Object.keys(o).length && o.onboarded === undefined) s.onboarded = true; // usuarios que ya tenían datos
     if (s.game && !s.game.variant) s.game = null; // partidas de una versión anterior
     return s;
   }
@@ -56,7 +57,19 @@
   let G = null, E = null, hist = [], cells = [], base = [], HS = null, tab = 'home', builtKey = '', flash = new Set(), meSub = 'sum';
   let replayTimer = null;
 
-  const mistLimit = () => (G.mode === 'flawless' ? 1 : S.settings.limit ? 3 : 0);
+  /* ---------- Desbloqueo de niveles ---------- */
+  const UNLOCK_WINS = 3;
+  const winsAt = (d) => S.history.filter((h) => h.res === 'W' && h.diff === d && !h.imp).length;
+  function levelState(k) {
+    const i = DIFFS.indexOf(k);
+    if (i <= 0 || i <= (S.baseLevel || 0) || S.settings.unlockAll) return { open: true };
+    const prev = DIFFS[i - 1], have = winsAt(prev);
+    const higher = S.history.some((h) => h.res === 'W' && !h.imp && DIFFS.indexOf(h.diff) >= i); // no volver a bloquear a quien ya jugó ahí
+    return { open: have >= UNLOCK_WINS || higher, prev, have: Math.min(have, UNLOCK_WINS), need: UNLOCK_WINS };
+  }
+  const lockText = (k) => { const s = levelState(k); return `Gana ${s.need} partidas en ${LV[s.prev].label} (${s.have}/${s.need})`; };
+
+  const mistLimit = () => (G.placement ? 2 : G.mode === 'flawless' ? 1 : S.settings.limit ? 3 : 0);
   const filledCount = () => { let n = 0; for (let i = 0; i < E.N; i++) if (!G.p[i] && G.v[i] === G.s[i]) n++; return n; };
   const emptyTotal = () => G.p.filter((x) => !x).length;
   const cleanV = () => G.v.map((x, i) => (x === G.s[i] ? x : 0));
@@ -89,7 +102,7 @@
     $('#winsTitle').textContent = S.wins;
     const g = S.game;
     $('#btnContinue').disabled = !g || g.over;
-    $('#contTitle').textContent = g && !g.over ? (g.daily ? 'Reto ' + dayLabel(g.daily) : (LV[g.diff] || { label: 'Puzzle' }).label) + ' · ' + fmt(g.t) : 'Ninguna';
+    $('#contTitle').textContent = g && !g.over ? (g.placement ? 'Prueba de nivel' : g.daily ? 'Reto ' + dayLabel(g.daily) : (LV[g.diff] || { label: 'Puzzle' }).label) + ' · ' + fmt(g.t) : 'Ninguna';
     const goals = ST.weekGoals(S), g1 = goals[0];
     $('#weekGoal').innerHTML = `<span>Meta semanal: ${g1.n.toLowerCase()}</span><div class="bar"><i style="width:${(g1.val / g1.max) * 100}%"></i></div><b>${g1.val}/${g1.max}</b>`;
   }
@@ -110,6 +123,7 @@
   function startGame(opts) {
     const o = Object.assign({ variant: S.prefs.variant, mode: S.prefs.mode, diff: 'easy' }, opts);
     if (o.daily) { o.variant = 'classic'; o.mode = 'normal'; }
+    else if (!levelState(o.diff).open) return toast('🔒 ' + lockText(o.diff), 3000);
     openSheet('<h2>Generando…</h2><p>Creando un mapa único para ti</p>', true);
     setTimeout(() => {
       const e = GEN.engine(o.variant), p = e.generate(o.diff, o.seed, 3000);
@@ -171,7 +185,11 @@
         '<div class="lbl2">Modo</div>' + chips('mode', Object.keys(MODES).map((k) => [k, MODES[k].label]), S.prefs.mode) +
         `<div class="hint2">${MODES[S.prefs.mode].desc}</div>` +
         '<div class="lbl2">Dificultad</div>' +
-        DIFFS.map((k) => `<button class="lv" data-lv="${k}">${LV[k].label}<small>${LV_DESC[k]}</small></button>`).join('') +
+        DIFFS.map((k) => {
+          const st = levelState(k);
+          return st.open ? `<button class="lv" data-lv="${k}">${LV[k].label}<small>${LV_DESC[k]}</small></button>`
+            : `<button class="lv locked" data-lv="${k}"><span>🔒 ${LV[k].label}</span><small>${lockText(k)}</small></button>`;
+        }).join('') +
         '<div class="two"><button class="btn alt" id="bImport">📥 Importar</button><button class="btn alt" id="bPractice">🎓 Entrenar</button></div>' +
         '<button class="btn alt" data-close>Cancelar</button>');
       $$('[data-chips] .chip', $('#sheet')).forEach((b) => b.onclick = () => { S.prefs[b.parentNode.dataset.chips] = b.dataset.v; save(); draw(); });
@@ -279,14 +297,14 @@
     $('#stScore').textContent = G.score.toLocaleString('es');
     const lim = mistLimit();
     $('#stMist').textContent = G.mist + (lim ? '/' + lim : '');
-    $('#lblDate').textContent = G.practice ? 'Práctica' : G.marathon ? 'Maratón' : G.daily ? 'Reto' : 'Fecha';
-    $('#stDate').textContent = G.practice ? SHORT[G.practice] || '' : G.marathon ? G.marathon.idx + '/' + G.marathon.total : dayLabel(G.daily || dkey());
+    $('#lblDate').textContent = G.placement ? 'Prueba' : G.practice ? 'Práctica' : G.marathon ? 'Maratón' : G.daily ? 'Reto' : 'Fecha';
+    $('#stDate').textContent = G.placement ? 'Ronda ' + (G.placement.round + 1) + '/4' : G.practice ? SHORT[G.practice] || '' : G.marathon ? G.marathon.idx + '/' + G.marathon.total : dayLabel(G.daily || dkey());
     $('#stBest').textContent = S.best.toLocaleString('es');
     $('#notesBadge').textContent = G.notes ? 'ON' : 'OFF';
     $('#notesBadge').classList.toggle('off', !G.notes);
     $('#tNotes').classList.toggle('active', G.notes);
-    $('#hintBadge').textContent = st.unlimitedHints || G.hints > 50 ? '∞' : G.hints;
-    $('#tHint').disabled = !st.unlimitedHints && G.hints <= 0 && !HS;
+    $('#hintBadge').textContent = G.placement ? '–' : st.unlimitedHints || G.hints > 50 ? '∞' : G.hints;
+    $('#tHint').disabled = !!G.placement || (!st.unlimitedHints && G.hints <= 0 && !HS);
     $('#tUndo').disabled = !hist.length;
     $('#clock').style.display = st.timer || G.limitSec ? '' : 'none';
     $('#stTimeWrap').classList.toggle('off', !(st.timer || G.limitSec));
@@ -370,8 +388,9 @@
     if (!G || G.over || G.paused || !hist.length) return;
     const h = hist.pop(); G.v = h.v; G.n = h.n; G.elim = h.elim; HS = null; render(); save();
   }
+  const noTest = () => { if (G && G.placement) { toast('No disponible durante la prueba de nivel'); return true; } return false; };
   function hint() {
-    if (!G || G.over || G.paused) return;
+    if (!G || G.over || G.paused || noTest()) return;
     if (HS) return closeHint();
     const unlimited = S.settings.unlimitedHints || G.hints > 50;
     if (!unlimited && G.hints <= 0) return toast('No te quedan pistas');
@@ -404,13 +423,14 @@
     if (won) win();
   }
   function autoNotes() {
-    if (!G || G.over || G.paused) return;
+    if (!G || G.over || G.paused || noTest()) return;
     snap(); HS = null;
     const c = HINT.candidates(E, cleanV(), G.elim);
     for (let i = 0; i < E.N; i++) G.n[i] = G.v[i] === G.s[i] ? 0 : c[i] && !G.v[i] ? c[i] : G.n[i];
     SND.play('hint'); render(); save(); toast('Notas automáticas añadidas');
   }
   function checkBoard() {
+    if (noTest()) return;
     const wrong = []; for (let i = 0; i < E.N; i++) if (G.v[i] && G.v[i] !== G.s[i]) wrong.push(i);
     if (!wrong.length) return toast('✅ Todo correcto hasta ahora');
     flash = new Set(wrong); render(); vibrate(60);
@@ -418,6 +438,7 @@
     setTimeout(() => { flash.clear(); render(); }, 2600);
   }
   function restartGame() {
+    if (noTest()) return;
     G.v = G.p.slice(); G.n.fill(0); G.elim.fill(0); G.mist = 0; G.score = 0; G.t = 0; G.hints = G.practice ? 99 : 3; G.hintsUsed = 0;
     G.log = []; G.over = false; G.paused = false; G.lossRecorded = false; G.sel = -1; hist = []; HS = null; save(); render();
   }
@@ -429,6 +450,7 @@
   /* ---------- Fin de partida ---------- */
   function win() {
     G.over = true; G.paused = false; SND.play('win');
+    if (G.placement) return placementRound();
     const base0 = BASE_PTS[G.diff] || 30, mult = base0 * 10;
     const bonus = Math.round(mult * Math.max(0.15, 1 - G.t / 1800)) - G.mist * Math.round(mult * 0.05);
     G.score += Math.max(0, bonus);
@@ -446,7 +468,10 @@
     if (S.streak.last !== today) { S.streak.n = S.streak.last === dkey(y) ? S.streak.n + 1 : 1; S.streak.last = today; }
     S.streak.best = Math.max(S.streak.best || 0, S.streak.n);
     if (G.daily) S.daily[G.daily] = { t: G.t, score: G.score };
-    S.history.push({ d: today, ts: Date.now(), diff: G.diff, variant: G.variant, mode: G.mode, t: G.t, mist: G.mist, hints: G.hintsUsed, score: G.score, daily: !!G.daily, res: 'W' });
+    const before = DIFFS.map((k) => levelState(k).open);
+    S.history.push({ d: today, ts: Date.now(), diff: G.diff, variant: G.variant, mode: G.mode, t: G.t, mist: G.mist, hints: G.hintsUsed, score: G.score, daily: !!G.daily, imp: !!G.imported, res: 'W' });
+    const unlocked = DIFFS.filter((k, i) => levelState(k).open && !before[i]);
+    const unlHTML = unlocked.length ? '<div class="unlock">🔓 ¡Nivel desbloqueado: <b>' + unlocked.map((k) => LV[k].label).join(', ') + '</b>!</div>' : '';
     if (S.history.length > 1500) S.history.splice(0, S.history.length - 1500);
     S.replays.unshift({ ts: Date.now(), diff: G.diff, variant: G.variant, t: G.t, p: G.p.join(''), s: G.s.join(''), log: G.log });
     S.replays = S.replays.slice(0, 10);
@@ -466,12 +491,12 @@
     const stats = `<div class="row"><div><b>${fmt(G.t)}</b>Tiempo</div><div><b>${G.mist}</b>Errores</div><div><b>${G.hintsUsed}</b>Pistas</div><div><b>${S.streak.n}</b>Racha</div></div>`;
     const done = G;
     if (G.marathon && !marathonDone) {
-      openSheet(`<h2>Puzzle ${G.marathon.idx}/${G.marathon.total} ✔</h2><p>Maratón · ${fmt(G.marathon.times.reduce((a, b) => a + b, 0))} en total</p><div class="big">${G.score.toLocaleString('es')}</div>${stats}${freshHTML(fresh)}
+      openSheet(`<h2>Puzzle ${G.marathon.idx}/${G.marathon.total} ✔</h2><p>Maratón · ${fmt(G.marathon.times.reduce((a, b) => a + b, 0))} en total</p><div class="big">${G.score.toLocaleString('es')}</div>${stats}${unlHTML}${freshHTML(fresh)}
         <button class="btn" id="mNext">Siguiente puzzle</button><button class="btn alt" id="mHome">Terminar</button>`, true);
       $('#mNext').onclick = () => { closeSheet(); const m = done.marathon; startGame({ variant: done.variant, diff: done.diff, mode: 'marathon', marathon: { idx: m.idx + 1, total: m.total, times: m.times, score: m.score } }); };
     } else {
       const tt = G.marathon ? `<p>🏃 Maratón completado en ${fmt(G.marathon.times.reduce((a, b) => a + b, 0))}${S.marathonBest === G.marathon.times.reduce((a, b) => a + b, 0) ? ' · ¡récord!' : ''}</p>` : `<p>${head}${newBest ? ' · ¡Nueva mejor puntuación!' : ''}</p>`;
-      openSheet(`<h2>🎉 ¡Completado!</h2>${tt}<div class="big">${G.score.toLocaleString('es')}</div>${stats}${freshHTML(fresh)}
+      openSheet(`<h2>🎉 ¡Completado!</h2>${tt}<div class="big">${G.score.toLocaleString('es')}</div>${stats}${unlHTML}${freshHTML(fresh)}
         <button class="btn" id="mNew">Nuevo juego</button>${shareBtn}${replayBtn}<button class="btn alt" id="mHome">Inicio</button>`, true);
       $('#mNew').onclick = () => { closeSheet(); askNew(); };
     }
@@ -487,6 +512,7 @@
     save();
   }
   function gameOver(reason) {
+    if (G.placement) { G.over = true; plRes.push({ r: G.placement.round, t: G.t, mist: G.mist, pass: false }); S.game = null; save(); return placementFinish(G.placement.round, 'Demasiados errores en la ronda ' + (G.placement.round + 1) + '.'); }
     G.paused = true; SND.play('lose'); vibrate(200);
     const time = reason === 'time';
     openSheet(`<h2>${time ? 'Se acabó el tiempo' : 'Demasiados errores'}</h2><p>${time ? 'No llegaste a tiempo.' : 'Has llegado al límite de errores.'} Aquí no hay anuncios ni pagos: puedes seguir intentándolo.</p>
@@ -519,7 +545,7 @@
     toast((await copyText(text + '\n' + url)) ? 'Copiado: pégalo donde quieras 📋' : 'No pude copiar');
   }
   const shareResult = (g) => shareText('SudokuPro', `Resolví un Sudoku ${LV[g.diff].label} en ${fmt(g.t)} con ${g.mist} error(es) y ${g.hintsUsed} pista(s). ¿Puedes superarme?`, puzzleLink(g));
-  const sharePuzzle = (g) => shareText('SudokuPro', `Te reto con este Sudoku ${LV[g.diff].label} 🧩`, puzzleLink(g));
+  const sharePuzzle = (g) => g.placement ? toast('No disponible durante la prueba de nivel') : shareText('SudokuPro', `Te reto con este Sudoku ${LV[g.diff].label} 🧩`, puzzleLink(g));
 
   /* ---------- Repetición ---------- */
   function openReplay(r) {
@@ -540,6 +566,64 @@
     draw(); clearInterval(replayTimer); replayTimer = setInterval(step, Math.max(60, Math.min(400, 9000 / Math.max(1, log.length))));
     $('#rpPlay').onclick = () => { if (k >= log.length) { k = 0; v.splice(0, v.length, ...r.p.split('').map(Number)); last = -1; } playing = !playing; $('#rpPlay').textContent = playing ? '⏸ Pausa' : '▶ Reproducir'; };
     $('#rpRestart').onclick = () => { k = 0; v.splice(0, v.length, ...r.p.split('').map(Number)); last = -1; playing = true; $('#rpPlay').textContent = '⏸ Pausa'; draw(); };
+  }
+
+  /* ---------- Bienvenida y prueba de nivel ---------- */
+  const PL_K = [8, 12, 16, 20], PL_SPC = [15, 13, 11, 10];     // casillas por ronda y segundos por casilla
+  const plLimit = (r) => PL_K[r] * PL_SPC[r];
+  let plRes = [];
+  function welcome() {
+    openSheet(`<h2>¡Bienvenido a SudokuPro!</h2><p>Sudoku sin anuncios y con mapas ilimitados. ¿Cómo quieres empezar?</p>
+      <button class="lv big" id="wNew"><span>🌱 Soy nuevo</span><small>Empiezo desde el nivel Fácil</small></button>
+      <button class="lv big" id="wTest"><span>🎯 Ya he jugado antes</span><small>Una prueba rápida me lleva a mi nivel</small></button>`, true);
+    $('#wNew').onclick = () => { S.onboarded = true; save(); closeSheet(); renderHome(); toast('¡Empecemos por Fácil! Gana 3 partidas para subir de nivel', 3500); };
+    $('#wTest').onclick = placementIntro;
+  }
+  function placementIntro() {
+    openSheet(`<h2>Prueba de nivel</h2><p>Resolverás hasta 4 rondas cortas, de Fácil a Experto. Si vas rápido y sin errores subes de ronda.</p>
+      <ul class="plist"><li>Cada ronda trae un puzzle casi resuelto: completa las casillas que faltan</li><li>Máximo 1 error y un tiempo límite por ronda</li><li>No hay pistas ni notas automáticas</li><li>Solo puede subir tu nivel, nunca bajarlo</li></ul>
+      <button class="btn" id="pGo">Empezar</button><button class="btn alt" id="pBack">Volver</button>`, true);
+    $('#pGo').onclick = () => { plRes = []; startPlacement(0); };
+    $('#pBack').onclick = () => (S.onboarded ? closeSheet() : welcome());
+  }
+  /* las últimas K casillas que resolvería la lógica: son las que el jugador deberá completar */
+  function tailCells(e, puz, K) {
+    const v = Array.from(puz), elim = new Int32Array(e.N), order = [];
+    for (let g = 0; g < 400; g++) { const s = HINT.find(e, v, elim); if (!s) break; if (s.place) order.push(s.place.i); HINT.apply(s, v, elim); }
+    const rest = []; for (let i = 0; i < e.N; i++) if (!puz[i] && !order.includes(i)) rest.push(i);
+    return order.concat(rest).slice(-K);
+  }
+  function startPlacement(round) {
+    openSheet('<h2>Ronda ' + (round + 1) + '/4</h2><p>Preparando tu puzzle…</p>', true);
+    setTimeout(() => {
+      const e = GEN.engine('classic'), diff = DIFFS[round], pz = e.generate(diff, null, 2000);
+      const givens = Array.from(pz.solution); tailCells(e, pz.puzzle, PL_K[round]).forEach((i) => { givens[i] = 0; });
+      closeSheet(); S.onboarded = true;
+      beginGame(newState(givens, pz.solution, { variant: 'classic', diff, mode: 'placement', placement: { round }, hints: 0 }));
+      toast('Ronda ' + (round + 1) + '/4: completa ' + PL_K[round] + ' casillas en ' + fmt(plLimit(round)) + ' (máx. 1 error)', 4000);
+    }, 30);
+  }
+  function placementRound() {
+    const r = G.placement.round, t = G.t, mist = G.mist, pass = mist <= 1 && t <= plLimit(r);
+    plRes.push({ r, t, mist, pass }); S.game = null; save(); render();
+    if (pass && r < 3) {
+      openSheet(`<h2>Ronda ${r + 1} superada ✅</h2><p>${fmt(t)} · ${mist} error${mist === 1 ? '' : 'es'}. Siguiente: <b>${LV[DIFFS[r + 1]].label}</b>.</p>
+        <button class="btn" id="pNext">Siguiente ronda</button><button class="btn alt" id="pStop">Terminar aquí</button>`, true);
+      $('#pNext').onclick = () => { closeSheet(); startPlacement(r + 1); };
+      $('#pStop').onclick = () => placementFinish(r, 'Decidiste terminar la prueba.');
+    } else if (pass) placementFinish(4, '¡Superaste las 4 rondas!');
+    else placementFinish(r, mist > 1 ? 'Demasiados errores en la ronda ' + (r + 1) + '.' : 'Ronda ' + (r + 1) + ': completaste el puzzle, pero más lento que el tiempo de referencia (' + fmt(plLimit(r)) + ').');
+  }
+  function placementFinish(idx, why) {
+    S.baseLevel = Math.max(S.baseLevel || 0, idx); S.onboarded = true; S.game = null; save();
+    const rec = DIFFS[Math.min(idx, 3)], open = DIFFS.filter((k, i) => i <= idx).map((k) => LV[k].label).join(', ');
+    openSheet(`<h2>🎯 Tu nivel: ${LV[rec].label}</h2><p>${why || ''}</p>
+      <div class="rounds">${plRes.map((x) => `<div class="${x.pass ? 'ok' : 'no'}"><span>${x.pass ? '✅' : '❌'} Ronda ${x.r + 1} · ${LV[DIFFS[x.r]].label}</span><b>${fmt(x.t)} · ${x.mist} err.</b></div>`).join('')}</div>
+      <div class="unlock">🔓 Niveles disponibles: <b>${open}</b></div>
+      <button class="btn" id="pPlay">Jugar ${LV[rec].label}</button><button class="btn alt" id="pHome">Ir al inicio</button>`, true);
+    $('#pPlay').onclick = () => { closeSheet(); startGame({ diff: rec }); };
+    $('#pHome').onclick = () => { closeSheet(); show('home'); };
+    if (tab === 'game') G.over = true;
   }
 
   /* ---------- Modales ---------- */
@@ -571,7 +655,7 @@
 
   const SET_GROUPS = [
     ['Juego', [['hlUnits', 'Resaltar fila, columna y caja'], ['hlSame', 'Resaltar números iguales'], ['showErr', 'Mostrar errores en rojo'], ['autoNotes', 'Borrar notas automáticamente'],
-      ['quick', 'Modo rápido (elige número y toca casillas)'], ['limit', 'Límite de 3 errores'], ['unlimitedHints', 'Pistas ilimitadas'], ['timer', 'Mostrar cronómetro']]],
+      ['quick', 'Modo rápido (elige número y toca casillas)'], ['limit', 'Límite de 3 errores'], ['unlimitedHints', 'Pistas ilimitadas'], ['unlockAll', 'Desbloquear todos los niveles'], ['timer', 'Mostrar cronómetro']]],
     ['Sonido', [['sound', 'Efectos de sonido'], ['vibrate', 'Vibración'], ['music', 'Música ambiental']]],
     ['Apariencia', [['@themeMode', 'Tema'], ['@palette', 'Color'], ['bigDigits', 'Números grandes'], ['hc', 'Alto contraste'], ['cb', 'Modo daltónico (errores con patrón)']]],
   ];
@@ -643,6 +727,7 @@
     const dchips = (cur, name) => chips(name, DIFFS.map((k) => [k, LV[k].label]), cur);
     if (meSub === 'sum') {
       body.innerHTML = `<div class="panel-card"><h3>Estadísticas</h3>${vchips(fv)}${ST.summary(S, fv, streakNow())}</div>
+        <div class="panel-card"><h3>Niveles</h3>${DIFFS.map((k) => { const s = levelState(k); return s.open ? `<div class="goal ok"><span>🔓 ${LV[k].label}</span><div class="bar"><i style="width:100%"></i></div><b>✓</b></div>` : `<div class="goal"><span>🔒 ${LV[k].label}</span><div class="bar"><i style="width:${(s.have / s.need) * 100}%"></i></div><b>${s.have}/${s.need}</b></div>`; }).join('')}<p class="muted small">Gana ${UNLOCK_WINS} partidas en un nivel para desbloquear el siguiente. El reto diario siempre está disponible.</p></div>
         <div class="panel-card"><h3>Mejores 10 tiempos</h3>${dchips(fd, 'fd')}${ST.topTimes(S, fd, fv)}</div>
         <div class="panel-card"><h3>Últimas victorias</h3>${S.replays.length ? '<ul class="rlist">' + S.replays.map((r, i) => `<li><span>${LV[r.diff].label}${r.variant !== 'classic' ? ' · ' + VAR[r.variant].label : ''}</span><b>${fmt(r.t)}</b><button class="mini" data-r="${i}">▶ Ver</button></li>`).join('') + '</ul>' : '<p class="muted center">Cuando ganes una partida podrás ver su repetición aquí.</p>'}</div>`;
       $$('[data-r]', body).forEach((b) => b.onclick = () => openReplay(S.replays[+b.dataset.r]));
@@ -664,13 +749,13 @@
       body.innerHTML = `<div class="panel-card"><h3>Ajustes</h3>${settingsHTML()}</div>
         <div class="panel-card"><h3>Mis datos</h3><p class="muted">Todo se guarda solo en este dispositivo. Pasa tu progreso a otro con un código o un archivo.</p>
         <div class="two"><button class="btn alt" id="dCopy">📋 Copiar código</button><button class="btn alt" id="dFile">💾 Descargar</button></div>
-        <button class="btn alt" id="dImp">📥 Importar progreso</button><button class="pill danger" id="btnReset">Borrar todos mis datos</button></div>`;
+        <button class="btn alt" id="dImp">📥 Importar progreso</button><button class="btn alt" id="dTest">🎯 Repetir prueba de nivel</button><button class="pill danger" id="btnReset">Borrar todos mis datos</button></div>`;
       bindSettings(body, redraw);
       $('#dCopy').onclick = async () => toast((await copyText(await packData())) ? 'Código copiado 📋 Pégalo en el otro dispositivo' : 'No pude copiar');
-      $('#dFile').onclick = exportFile; $('#dImp').onclick = importData;
+      $('#dFile').onclick = exportFile; $('#dImp').onclick = importData; $('#dTest').onclick = placementIntro;
       $('#btnReset').onclick = () => {
         openSheet('<h2>¿Borrar todo?</h2><p>Se eliminarán estadísticas, logros, retos y la partida guardada.</p><button class="btn" id="yes" style="background:#e55c6c">Sí, borrar</button><button class="btn alt" data-close>Cancelar</button>');
-        $('#yes').onclick = () => { S = defaults(); G = null; save(); applyTheme(); closeSheet(); renderMe(); toast('Datos borrados'); };
+        $('#yes').onclick = () => { S = defaults(); G = null; save(); applyTheme(); closeSheet(); renderMe(); welcome(); };
       };
     }
     $$('[data-chips=fv] .chip', body).forEach((b) => b.onclick = () => { renderMe.fv = b.dataset.v; renderMe(); });
@@ -743,7 +828,15 @@
   $('#btnContinue').onclick = resume;
   $('#btnStats').onclick = () => { meSub = 'sum'; show('me'); };
   $$('#tabs button').forEach((b) => b.onclick = () => show(b.dataset.tab));
-  $('#btnBack').onclick = () => { if (G && !G.over) { G.paused = true; save(); } HS = null; show('home'); };
+  $('#btnBack').onclick = () => {
+    if (G && G.placement && !G.over) {
+      G.paused = true; render();
+      openSheet('<h2>¿Salir de la prueba?</h2><p>Si sales ahora no cambiará tu nivel actual.</p><button class="btn" id="pKeep">Seguir con la prueba</button><button class="btn alt" id="pQuit">Salir</button>', true);
+      $('#pKeep').onclick = () => { closeSheet(); G.paused = false; render(); };
+      $('#pQuit').onclick = () => { G.over = true; S.game = null; save(); closeSheet(); show('home'); };
+      return;
+    }
+    if (G && !G.over) { G.paused = true; save(); } HS = null; show('home'); };
   $('#btnPause').onclick = () => togglePause();
   $('#btnResume').onclick = () => togglePause(false);
   $('#btnGear').onclick = gameMenu;
@@ -795,7 +888,8 @@
 
   /* ---------- Arranque ---------- */
   applyTheme(); show('home');
-  handleHash();
+  const linked = handleHash();
+  if (!S.onboarded && !linked) welcome();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const hadController = !!navigator.serviceWorker.controller;
     let pendingReload = false;
@@ -810,5 +904,5 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     }).catch(() => {}));
   }
-  window.__sudoku = { get G() { return G; }, get S() { return S; }, startGame, input, render, startPractice, win, openReplay, hint, applyHint, startImported };
+  window.__sudoku = { get G() { return G; }, get S() { return S; }, startGame, input, render, startPractice, win, openReplay, hint, applyHint, startImported, welcome, placementIntro, startPlacement };
 })();
