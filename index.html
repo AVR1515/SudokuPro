@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>SudokuPro</title>
+<meta name="description" content="Sudoku gratis, sin anuncios, con mapas ilimitados. Funciona sin conexión.">
+<meta name="theme-color" content="#2e86e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SudokuPro">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 8v8M14.5 8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8l1.6 2.2 2.7-.5.9 2.6 2.5 1.2-.8 2.6 1.4 2.4-2 1.9.1 2.7-2.7.7-1.2 2.5-2.6-.9L12 21.2l-2.4 1-1.4-2.4-2.7-.5-.2-2.7-2-1.9 1.3-2.4-.7-2.6 2.5-1.3.9-2.6 2.7.4z" transform="scale(.93) translate(.9 .9)" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M5 9a8 8 0 1 1-1.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.5 3.5 5 9.2l5.6-.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="M9.2 18.5 4.2 13.3a1.8 1.8 0 0 1 0-2.5l7-7.2a1.8 1.8 0 0 1 2.5 0l6 6.1a1.8 1.8 0 0 1 0 2.5L13.5 18.5z M9 18.5h11.5 M7.5 8.8l7.8 7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M15.5 4.2l4.3 4.3L9 19.3 4 20l.7-5z M13.5 6.2l4.3 4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 21h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-3.6 11.9c.6.5 1 1.2 1 2V18h5.2v-1.1c0-.8.4-1.5 1-2A6.5 6.5 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 3.5 20.5 11v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z" fill="currentColor"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="currentColor"/><path d="M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m12 9.8 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="var(--nav-bg,#fff)"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="9.5" r="3.4" fill="var(--nav-bg,#fff)"/><path d="M5.8 18.6c1.3-2.6 3.4-3.8 6.2-3.8s4.9 1.2 6.2 3.8A9.9 9.9 0 0 1 12 22a9.9 9.9 0 0 1-6.2-3.4z" fill="var(--nav-bg,#fff)"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c.6 3.6 5.5 6 5.5 11.2A5.5 5.5 0 0 1 12 19a5.5 5.5 0 0 1-5.5-5.8c0-2 1-3.2 2-4.2.3 1.2.9 2 1.7 2.4C10 8.2 10.6 4.6 12 2z" fill="currentColor"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3.5c0 3 1.5 4.5 3.7 4.8M17 5h3.5c0 3-1.5 4.5-3.7 4.8M12 14v4M8 21h8M9.5 18h5" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <!-- ============ INICIO ============ -->
+  <section id="home" class="screen">
+    <div class="home-top">
+      <h1 class="logo">Sudoku<span>Pro</span></h1>
+      <div class="streak" title="Racha de días jugando"><svg><use href="#i-flame"/></svg><b id="streakN">0</b></div>
+    </div>
+    <div class="cards">
+      <article class="card c-daily">
+        <div class="card-ico"><svg><use href="#i-cal"/></svg></div>
+        <div class="card-kicker">RETO DIARIO</div>
+        <div class="card-title" id="dailyTitle">—</div>
+        <button class="pill" id="btnDaily">Jugar</button>
+      </article>
+      <article class="card c-cont">
+        <div class="card-ico"><svg><use href="#i-play"/></svg></div>
+        <div class="card-kicker">PARTIDA EN CURSO</div>
+        <div class="card-title" id="contTitle">Ninguna</div>
+        <button class="pill" id="btnContinue">Continuar</button>
+      </article>
+      <article class="card c-stats">
+        <div class="card-ico"><svg><use href="#i-trophy"/></svg></div>
+        <div class="card-kicker">VICTORIAS</div>
+        <div class="card-title" id="winsTitle">0</div>
+        <button class="pill" id="btnStats">Estadísticas</button>
+      </article>
+    </div>
+    <div class="best">
+      <div class="best-l">Mejor puntuación</div>
+      <div class="best-v"><svg><use href="#i-trophy"/></svg><span id="bestScore">0</span></div>
+    </div>
+    <button class="cta" id="btnNew">Nuevo juego</button>
+  </section>
+
+  <!-- ============ JUEGO ============ -->
+  <section id="game" class="screen hidden">
+    <header class="topbar">
+      <button class="icon-btn" id="btnBack" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+      <div class="progress" id="progress" style="order:1">0/0</div>
+      <div class="top-right">
+        <span class="clock" id="clock">00:00</span>
+        <button class="icon-btn" id="btnPause" aria-label="Pausa"><svg><use href="#i-pause"/></svg></button>
+        <button class="icon-btn" id="btnGear" aria-label="Ajustes"><svg><use href="#i-gear"/></svg></button>
+      </div>
+    </header>
+    <div class="gamebody" id="gamebody">
+      <div class="board-col">
+        <div class="boardwrap">
+          <div id="board" role="grid" aria-label="Tablero de Sudoku"></div>
+          <div id="pauseCover" class="cover hidden">
+            <div>Juego en pausa</div>
+            <button class="pill solid" id="btnResume">Reanudar</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="stats">
+          <div><span class="lbl" id="lblDate">Fecha</span><span class="val" id="stDate">—</span></div>
+          <div><span class="lbl">Mejor</span><span class="val"><svg class="ti"><use href="#i-trophy"/></svg><span id="stBest">0</span></span></div>
+          <div class="c"><span class="lbl">Puntos</span><span class="val" id="stScore">0</span></div>
+          <div class="r"><span class="lbl">Errores</span><span class="val" id="stMist">0/3</span></div>
+        </div>
+        <div class="tools">
+          <button class="tool" id="tUndo"><svg><use href="#i-undo"/></svg><span>Deshacer</span></button>
+          <button class="tool" id="tErase"><svg><use href="#i-erase"/></svg><span>Borrar</span></button>
+          <button class="tool" id="tNotes"><svg><use href="#i-pencil"/></svg><span>Notas</span><i class="badge off" id="notesBadge">OFF</i></button>
+          <button class="tool" id="tHint"><svg><use href="#i-bulb"/></svg><span>Pista</span><i class="badge" id="hintBadge">3</i></button>
+        </div>
+        <div class="numpad" id="numpad"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RETOS DIARIOS ============ -->
+  <section id="daily" class="screen hidden">
+    <h2 class="page-title">Retos diarios</h2>
+    <div class="cal">
+      <div class="cal-head">
+        <button class="icon-btn" id="calPrev" aria-label="Mes anterior"><svg><use href="#i-back"/></svg></button>
+        <b id="calTitle"></b>
+        <button class="icon-btn flip" id="calNext" aria-label="Mes siguiente"><svg><use href="#i-back"/></svg></button>
+      </div>
+      <div class="cal-dow"><i>L</i><i>M</i><i>X</i><i>J</i><i>V</i><i>S</i><i>D</i></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="muted" id="calInfo"></p>
+    </div>
+  </section>
+
+  <!-- ============ YO ============ -->
+  <section id="me" class="screen hidden">
+    <h2 class="page-title">Yo</h2>
+    <div class="me-grid">
+      <div class="panel-card">
+        <h3>Estadísticas</h3>
+        <table class="tbl" id="statTable"></table>
+      </div>
+      <div class="panel-card">
+        <h3>Ajustes</h3>
+        <div id="settingsMe"></div>
+        <button class="pill danger" id="btnReset">Borrar todos mis datos</button>
+      </div>
+    </div>
+  </section>
+
+  <nav id="tabs">
+    <button data-tab="home" class="on"><svg><use href="#i-home"/></svg><span>Inicio</span></button>
+    <button data-tab="daily"><svg><use href="#i-cal"/></svg><span>Retos diarios</span></button>
+    <button data-tab="me"><svg><use href="#i-user"/></svg><span>Yo</span></button>
+  </nav>
+</div>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/generator.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
