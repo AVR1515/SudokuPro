@@ -106,6 +106,13 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ Victoria: ola arcoíris diagonal sobre el tablero, brillo dorado, banner «¡Completado!» y cañones de confeti desde las esquinas (con estrellas y serpentinas) antes de los resultados
 - ✅ Vibración en móviles y respeto de «reducir movimiento» del sistema
 
+## Fase 17 – Transiciones y microanimaciones ✅
+- ✅ Cambio de pantallas y pestañas con desvanecido; tarjetas de Inicio y estadísticas con entrada escalonada
+- ✅ Tablero que aparece en cascada diagonal; número colocado con rebote; error con sacudida (casilla y tablero) y vibración
+- ✅ Hojas con fondo que aparece y cierre animado; avisos con entrada/salida; puntuación final con cuenta ascendente
+- ✅ Contadores de puntos y errores con pulso; dígitos completados del teclado se desvanecen; pista con brillo pulsante
+- ✅ Barras de progreso y gráficas que crecen; llama de racha viva; iconos de la barra inferior con rebote; botones con respuesta al toque
+
 ## Pendiente / ideas futuras ⬜
 **Sin servidor, aún por hacer**
 - ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16

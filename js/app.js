@@ -48,8 +48,9 @@
   const DAILY_LV = ['expert', 'easy', 'medium', 'hard', 'medium', 'hard', 'expert'];
   const dailyLevel = (k) => { const [y, m, d] = k.split('-').map(Number); return DAILY_LV[new Date(y, m - 1, d).getDay()]; };
   function toast(msg, ms) {
-    const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
-    clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hidden'), ms || 2000);
+    const t = $('#toast'); t.textContent = msg; clearTimeout(toast.h); clearTimeout(toast.o);
+    t.classList.remove('out', 'hidden'); void t.offsetWidth; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+    toast.h = setTimeout(() => { t.classList.add('out'); toast.o = setTimeout(() => t.classList.add('hidden'), 200); }, ms || 2000);
   }
   const vibrate = (ms) => { if (S.settings.vibrate && navigator.vibrate) navigator.vibrate(ms); };
 
@@ -84,8 +85,19 @@
     if (name === 'home') renderHome();
     if (name === 'daily') renderDaily();
     if (name === 'me') renderMe();
-    if (name === 'game') { buildBoard(); layout(); render(); }
+    if (name === 'game') { buildBoard(); layout(); render(); boardIntro(); }
+    else { const s = $('#' + name); s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); }
   }
+  /* la cuadrícula aparece en cascada diagonal al entrar a una partida */
+  function boardIntro() {
+    if (reduced() || !cells.length) return;
+    const b = $('#board'), n = E.n;
+    cells.forEach((el, k) => el.style.setProperty('--d', (E.ROW(k) + E.COL(k)) * 24 + 'ms'));
+    b.classList.remove('intro'); void b.offsetWidth; b.classList.add('intro');
+    clearTimeout(boardIntro.h); boardIntro.h = setTimeout(() => b.classList.remove('intro'), 400 + 2 * n * 24 + 100);
+  }
+  function setNum(el, txt) { if (el.textContent === txt) return; const first = !el.dataset.k; el.textContent = txt; el.dataset.k = 1; if (!first) fx(el, 'bump', 380); }
+  function fx(el, cls, ms) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
   function streakNow() {
     const s = S.streak; if (!s.last) return 0;
     const y = new Date(); y.setDate(y.getDate() - 1);
@@ -277,6 +289,7 @@
       else if (flash.has(i)) cls += ' err';
       if (hk.has(i)) cls += ' hk'; else if (hr.has(i)) cls += ' hr';
       if (he.has(i)) cls += ' he';
+      const kept = el.className.match(/\b(wave|big|put|shake)\b/g); if (kept) cls += ' ' + kept.join(' ');
       if (el.className !== cls) el.className = cls;
       el.firstChild.textContent = v || '';
       const ns = el.lastChild;
@@ -295,9 +308,9 @@
       b.lastChild.textContent = counts[d] < n ? n - counts[d] : '';
     });
     $('#progress').textContent = filledCount() + '/' + emptyTotal();
-    $('#stScore').textContent = G.score.toLocaleString('es');
+    setNum($('#stScore'), G.score.toLocaleString('es'));
     const lim = mistLimit();
-    $('#stMist').textContent = G.mist + (lim ? '/' + lim : '');
+    setNum($('#stMist'), G.mist + (lim ? '/' + lim : ''));
     $('#lblDate').textContent = G.placement ? 'Prueba' : G.practice ? 'Práctica' : G.marathon ? 'Maratón' : G.daily ? 'Reto' : 'Fecha';
     $('#stDate').textContent = G.placement ? 'Ronda ' + (G.placement.round + 1) + '/4' : G.practice ? SHORT[G.practice] || '' : G.marathon ? G.marathon.idx + '/' + G.marathon.total : dayLabel(G.daily || dkey());
     $('#stBest').textContent = S.best.toLocaleString('es');
@@ -365,9 +378,13 @@
         vibrate(70); SND.play('error');
         const lim = mistLimit();
         if (lim && G.mist >= lim) { render(); save(); return gameOver('mist'); }
-      } else if (placeCorrect(i, d, false)) { render(); return win(); }
+      } else if (placeCorrect(i, d, false)) { render(); fx(cells[i], 'put', 400); return win(); }
     }
     render(); save();
+    if (!G.notes && G.v[i]) {
+      if (G.v[i] === G.s[i]) fx(cells[i], 'put', 400);
+      else { fx(cells[i], 'shake', 450); fx($('.boardwrap'), 'bshake', 380); vibrate([50, 40, 50]); }
+    }
   }
 
   const UCOL = { row: '#2e86e8', col: '#2fb98a', box: '#f59e0b', diag: '#8b5cf6' };
@@ -698,9 +715,20 @@
 
   /* ---------- Modales ---------- */
   let locked = false;
-  function openSheet(html, lock, full) { locked = !!lock; const key = html.slice(0, 60), keep = $('#sheet').dataset.k === key && !$('#modal').classList.contains('hidden'), top = $('#sheet').scrollTop; $('#sheet').innerHTML = html; $('#sheet').dataset.k = key; $('#sheet').scrollTop = keep ? top : 0; $('#modal').classList.toggle('full', !!full); $('#modal').classList.remove('hidden'); }
+  function openSheet(html, lock, full) { clearTimeout(closeSheet.h); $('#modal').classList.remove('closing'); locked = !!lock; const key = html.slice(0, 60), keep = $('#sheet').dataset.k === key && !$('#modal').classList.contains('hidden'), top = $('#sheet').scrollTop; $('#sheet').innerHTML = html; $('#sheet').dataset.k = key; $('#sheet').scrollTop = keep ? top : 0; $('#modal').classList.toggle('full', !!full); $('#modal').classList.remove('hidden');
+    const big = $('#sheet div.big'); if (big && /^[\d.]+$/.test(big.textContent.trim())) countUp(big); }
   const openPage = (html, lock) => openSheet(html, lock, true);
-  function closeSheet() { clearInterval(replayTimer); $('#modal').classList.add('hidden'); }
+  function closeSheet() {
+    clearInterval(replayTimer); const m = $('#modal'); if (m.classList.contains('hidden')) return;
+    if (reduced()) return m.classList.add('hidden');
+    m.classList.add('closing'); clearTimeout(closeSheet.h); closeSheet.h = setTimeout(() => { m.classList.add('hidden'); m.classList.remove('closing'); }, 170);
+  }
+  function countUp(el) {
+    const target = +el.textContent.replace(/\./g, ''); if (!target || reduced()) return;
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(target * e).toLocaleString('es'); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = '0'; requestAnimationFrame(step);
+  }
   $('#modal').addEventListener('pointerdown', (e) => { if (e.target.id === 'modal' && !locked) closeSheet(); });
   $('#sheet').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeSheet(); });
 
