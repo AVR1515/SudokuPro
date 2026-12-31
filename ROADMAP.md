@@ -94,6 +94,9 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ Inicio centrado en vertical, meta semanal en tarjeta con barra visible
 - ✅ Retos diarios centrado y con botón «Jugar el reto de hoy»
 
+## Fase 14 – Teléfono en horizontal ✅
+- ✅ Modo propio para pantallas bajas (< 520 px de alto): tablero a toda la altura, estadísticas y herramientas compactas, teclado numérico que ocupa el espacio restante sin salirse
+
 ## Pendiente / ideas futuras ⬜
 **Sin servidor, aún por hacer**
 - ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16

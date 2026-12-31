@@ -837,9 +837,11 @@
     if (!E) return;
     const g = $('#gamebody'), game = $('#game'), n = E.n;
     const w = g.clientWidth, h = g.clientHeight, land = w / Math.max(h, 1) > 1.2;
+    const short = land && h < 520;   // teléfono en horizontal
     game.classList.toggle('port', !land);
-    let bs = land ? Math.min(h - 24, w * 0.6) : Math.min(w - 16, h - 330);
-    bs = Math.max(250, Math.min(bs, 820));
+    game.classList.toggle('short', short);
+    let bs = short ? Math.min(h - 14, w * 0.5) : land ? Math.min(h - 24, w * 0.6) : Math.min(w - 16, h - 330);
+    bs = Math.max(short ? 160 : 250, Math.min(bs, 820));
     bs = Math.floor(bs / n) * n;
     const r = document.documentElement.style;
     r.setProperty('--bs', bs + 'px'); r.setProperty('--cs', bs / n + 'px');
