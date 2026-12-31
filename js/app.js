@@ -179,7 +179,7 @@
   }
   function askNew() {
     const draw = () => {
-      openSheet(shead('🧩', 'Nuevo juego') +
+      openPage(shead('🧩', 'Nuevo juego') +
         '<div class="lbl2">Variante</div>' + chips('variant', Object.keys(VAR).map((k) => [k, ({ classic: '🔢 ', diagonal: '❎ ', mini: '🧩 ' })[k] + VAR[k].label]), S.prefs.variant) +
         `<div class="hint2">${VAR[S.prefs.variant].desc}</div>` +
         '<div class="lbl2">Modo</div>' + chips('mode', Object.keys(MODES).map((k) => [k, ({ normal: '🎮 ', timed: '⏱️ ', flawless: '🎯 ', marathon: '🏃 ' })[k] + MODES[k].label]), S.prefs.mode) +
@@ -199,14 +199,14 @@
     draw();
   }
   function importSheet(msg) {
-    openSheet(`${shead('📥', 'Importar puzzle', 'Pega 81 casillas (o 36 para 6×6). Usa 0 o . para las vacías.')}
+    openPage(`${shead('📥', 'Importar puzzle', 'Pega 81 casillas (o 36 para 6×6). Usa 0 o . para las vacías.')}
       <textarea id="impTxt" rows="6" placeholder="530070000600195000098000060800060003400803001700020006060000280000419005000080079"></textarea>
       <p class="err" id="impErr">${typeof msg === 'string' ? esc(msg) : ''}</p>
       <button class="btn go" id="impGo">Jugar este puzzle</button><button class="btn ghost" data-close>Cancelar</button>`);
     $('#impGo').onclick = () => { const e = startImported($('#impTxt').value, S.prefs.variant); if (e) $('#impErr').textContent = e; };
   }
   function practiceSheet() {
-    openSheet(shead('🎓', 'Entrenar técnicas', 'Puzzles hechos para practicar una técnica, con notas y pistas ilimitadas.') +
+    openPage(shead('🎓', 'Entrenar técnicas', 'Puzzles hechos para practicar una técnica, con notas y pistas ilimitadas.') +
       Object.keys(SHORT).map((k, i) => `<button class="lv dl" data-t="${k}" style="--c:${Object.values(DCOL)[i % 5]}"><span class="dbadge">${['🔗', '👉', '📦', '🧬', '✖️'][i]}</span><span class="dtxt"><b>${SHORT[k]}</b><small>${HINT.TECH[k].name.replace(/ \(.*\)/, '')}</small></span><span class="dstars">${'★'.repeat(HINT.TECH[k].level)}${'☆'.repeat(3 - HINT.TECH[k].level)}</span></button>`).join('') +
       '<button class="btn ghost" data-close>Cancelar</button>');
     $$('.lv', $('#sheet')).forEach((b) => b.onclick = () => startPractice(b.dataset.t));
@@ -496,7 +496,7 @@
       $('#mNext').onclick = () => { closeSheet(); const m = done.marathon; startGame({ variant: done.variant, diff: done.diff, mode: 'marathon', marathon: { idx: m.idx + 1, total: m.total, times: m.times, score: m.score } }); };
     } else {
       const tt = G.marathon ? `<p>🏃 Maratón completado en ${fmt(G.marathon.times.reduce((a, b) => a + b, 0))}${S.marathonBest === G.marathon.times.reduce((a, b) => a + b, 0) ? ' · ¡récord!' : ''}</p>` : `<p>${head}${newBest ? ' · ¡Nueva mejor puntuación!' : ''}</p>`;
-      openSheet(`<h2>🎉 ¡Completado!</h2>${tt}<div class="big">${G.score.toLocaleString('es')}</div>${stats}${unlHTML}${freshHTML(fresh)}
+      openPage(`<h2>🎉 ¡Completado!</h2>${tt}<div class="big">${G.score.toLocaleString('es')}</div>${stats}${unlHTML}${freshHTML(fresh)}
         <button class="btn" id="mNew">Nuevo juego</button>${shareBtn}${replayBtn}<button class="btn alt" id="mHome">Inicio</button>`, true);
       $('#mNew').onclick = () => { closeSheet(); askNew(); };
     }
@@ -515,7 +515,7 @@
     if (G.placement) { G.over = true; plRes.push({ r: G.placement.round, t: G.t, mist: G.mist, pass: false }); S.game = null; save(); return placementFinish(G.placement.round, 'Demasiados errores en la ronda ' + (G.placement.round + 1) + '.'); }
     G.paused = true; SND.play('lose'); vibrate(200);
     const time = reason === 'time';
-    openSheet(`<h2>${time ? 'Se acabó el tiempo' : 'Demasiados errores'}</h2><p>${time ? 'No llegaste a tiempo.' : 'Has llegado al límite de errores.'} Aquí no hay anuncios ni pagos: puedes seguir intentándolo.</p>
+    openPage(`<h2>${time ? 'Se acabó el tiempo' : 'Demasiados errores'}</h2><p>${time ? 'No llegaste a tiempo.' : 'Has llegado al límite de errores.'} Aquí no hay anuncios ni pagos: puedes seguir intentándolo.</p>
       ${reason === 'mist' && G.mode !== 'flawless' ? '<button class="btn" id="mCont">Continuar (reiniciar errores)</button>' : ''}
       ${time ? '<button class="btn" id="mCont">Seguir sin límite de tiempo</button>' : ''}
       <button class="btn alt" id="mRetry">Reintentar este puzzle</button><button class="btn alt" id="mNew">Nuevo juego</button><button class="btn alt" id="mHome">Inicio</button>`, true);
@@ -579,7 +579,7 @@
   const plLimit = (r) => PL_K[r] * PL_SPC[r];
   let plRes = [];
   function welcome() {
-    openSheet(`<div class="hero"><img src="icons/icon.svg" alt="" class="heroimg"></div>
+    openPage(`<div class="hero"><img src="icons/icon.svg" alt="" class="heroimg"></div>
       <h2 class="big-title">¡Hola! Soy <span>SudokuPro</span></h2>
       <div class="feats"><span>🚫 Sin anuncios</span><span>♾️ Mapas ilimitados</span><span>📴 Sin conexión</span></div>
       <div class="ask">¿Cómo quieres empezar?</div>
@@ -589,7 +589,7 @@
     $('#wTest').onclick = placementIntro;
   }
   function placementIntro() {
-    openSheet(`${shead('🎯', 'Prueba de nivel', 'Hasta 4 rondas cortas. Sube de ronda si vas rápido y sin errores.')}
+    openPage(`${shead('🎯', 'Prueba de nivel', 'Hasta 4 rondas cortas. Sube de ronda si vas rápido y sin errores.')}
       <div class="steps">${DIFFS.slice(0, 4).map((k, i) => `<div class="step" style="--c:${DCOL[k]}"><i>${i + 1}</i><b>${LV[k].label}</b><small>${PL_K[i]} casillas</small></div>`).join('<span class="sline"></span>')}</div>
       <div class="rules"><div><i>⏱️</i><b>Rápido</b><small>Tiempo límite</small></div><div><i>🎯</i><b>1 error</b><small>Como máximo</small></div><div><i>🚫</i><b>Sin pistas</b><small>Ni notas auto</small></div></div>
       <button class="btn go" id="pGo">Empezar prueba</button><button class="btn ghost" id="pBack">Volver</button>`, true);
@@ -617,7 +617,7 @@
     const r = G.placement.round, t = G.t, mist = G.mist, pass = mist <= 1 && t <= plLimit(r);
     plRes.push({ r, t, mist, pass }); S.game = null; save(); render();
     if (pass && r < 3) {
-      openSheet(`<h2>Ronda ${r + 1} superada ✅</h2><p>${fmt(t)} · ${mist} error${mist === 1 ? '' : 'es'}. Siguiente: <b>${LV[DIFFS[r + 1]].label}</b>.</p>
+      openPage(`<h2>Ronda ${r + 1} superada ✅</h2><p>${fmt(t)} · ${mist} error${mist === 1 ? '' : 'es'}. Siguiente: <b>${LV[DIFFS[r + 1]].label}</b>.</p>
         <button class="btn" id="pNext">Siguiente ronda</button><button class="btn alt" id="pStop">Terminar aquí</button>`, true);
       $('#pNext').onclick = () => { closeSheet(); startPlacement(r + 1); };
       $('#pStop').onclick = () => placementFinish(r, 'Decidiste terminar la prueba.');
@@ -627,7 +627,7 @@
   function placementFinish(idx, why) {
     S.baseLevel = Math.max(S.baseLevel || 0, idx); S.onboarded = true; S.game = null; save();
     const rec = DIFFS[Math.min(idx, 3)];
-    openSheet(`<div class="medal" style="--c:${DCOL[rec]}"><span>${DEMO[rec]}</span></div>
+    openPage(`<div class="medal" style="--c:${DCOL[rec]}"><span>${DEMO[rec]}</span></div>
       <div class="kicker">TU NIVEL</div><div class="lvname" style="color:${DCOL[rec]}">${LV[rec].label}</div>
       <p class="why">${why || ''}</p>
       <div class="rounds">${plRes.map((x) => `<div class="${x.pass ? 'ok' : 'no'}"><span>${x.pass ? '✅' : '❌'} ${LV[DIFFS[x.r]].label}</span><b>${fmt(x.t)} · ${x.mist} err.</b></div>`).join('')}</div>
@@ -641,7 +641,8 @@
 
   /* ---------- Modales ---------- */
   let locked = false;
-  function openSheet(html, lock) { locked = !!lock; $('#sheet').innerHTML = html; $('#modal').classList.remove('hidden'); }
+  function openSheet(html, lock, full) { locked = !!lock; const key = html.slice(0, 60), keep = $('#sheet').dataset.k === key && !$('#modal').classList.contains('hidden'), top = $('#sheet').scrollTop; $('#sheet').innerHTML = html; $('#sheet').dataset.k = key; $('#sheet').scrollTop = keep ? top : 0; $('#modal').classList.toggle('full', !!full); $('#modal').classList.remove('hidden'); }
+  const openPage = (html, lock) => openSheet(html, lock, true);
   function closeSheet() { clearInterval(replayTimer); $('#modal').classList.add('hidden'); }
   $('#modal').addEventListener('pointerdown', (e) => { if (e.target.id === 'modal' && !locked) closeSheet(); });
   $('#sheet').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeSheet(); });
@@ -788,7 +789,7 @@
   /* ---------- Menú de partida ---------- */
   function gameMenu() {
     if (G && !G.over) { G.paused = true; HS = null; render(); }
-    openSheet(`${shead('☰', 'Menú de partida')}
+    openPage(`${shead('☰', 'Menú de partida')}
       <button class="lv dl" id="mCheck" style="--c:#2fb98a"><span class="dbadge">✅</span><span class="dtxt"><b>Verificar tablero</b><small>¿Voy bien?</small></span></button>
       <button class="lv dl" id="mNotes" style="--c:#2e86e8"><span class="dbadge">✏️</span><span class="dtxt"><b>Notas automáticas</b><small>Candidatos de cada casilla</small></span></button>
       <button class="lv dl" id="mShareP" style="--c:#8b5cf6"><span class="dbadge">📤</span><span class="dtxt"><b>Compartir puzzle</b><small>Enlace para retar a un amigo</small></span></button>
@@ -802,7 +803,7 @@
     $('#mShareP').onclick = () => { sharePuzzle(G); };
     $('#mRestart').onclick = () => { closeSheet(); restartGame(); };
     $('#mSet').onclick = () => {
-      const draw = () => { openSheet(shead('⚙️', 'Ajustes') + settingsHTML() + '<button class="btn go" id="sClose">Listo</button>', true); bindSettings($('#sheet'), draw); $('#sClose').onclick = resume0; };
+      const draw = () => { openPage(shead('⚙️', 'Ajustes') + settingsHTML() + '<button class="btn go" id="sClose">Listo</button>', true); bindSettings($('#sheet'), draw); $('#sClose').onclick = resume0; };
       draw();
     };
   }

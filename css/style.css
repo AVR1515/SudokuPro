@@ -421,3 +421,46 @@ body.dark .sheet{background:linear-gradient(180deg,color-mix(in srgb,var(--accen
 .chip.tab i{font-style:normal;font-size:18px}.chip.tab span{font-size:12px;font-weight:700}
 .tile{position:relative;border-left:4px solid var(--c,transparent);text-align:left!important;padding:10px 12px!important}
 .tile i{font-style:normal;font-size:20px;display:block}
+
+/* ====== Páginas a pantalla completa ====== */
+.modal.full{padding:0;background:var(--bg);place-items:stretch;backdrop-filter:none}
+body.dark .modal.full{background:var(--bg)}
+.modal.full .sheet{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none;animation:slide .22s ease;
+  display:flex;flex-direction:column;align-items:center;
+  padding:max(26px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));
+  background:radial-gradient(120% 55% at 50% 0%,color-mix(in srgb,var(--accent) 16%,var(--bg)) 0,var(--bg) 70%)}
+@keyframes slide{from{transform:translateY(24px);opacity:0}}
+.modal.full .sheet>*{width:100%;max-width:520px;flex:none}
+.modal.full .shead{margin:18px 0 18px}
+.modal.full .shead .sico{width:76px;height:76px;border-radius:26px;font-size:38px;margin-bottom:14px}
+.modal.full .shead h2{font-size:30px}.modal.full .shead p{font-size:16px;margin-top:8px}
+.modal.full .sheet h2{font-size:30px;margin-bottom:10px}
+.modal.full .sheet p{font-size:16px;line-height:1.45}
+.modal.full .btn{padding:17px;font-size:20px;margin-top:14px}
+.modal.full .btn.ghost{margin-top:8px}
+.modal.full .lbl2{margin:22px 0 8px;font-size:17px}
+.modal.full .sheet .lv.dl{margin-top:12px;padding:14px 16px}
+.modal.full .sgrp{margin:18px 0;padding:6px 18px 10px;background:var(--surface)}
+.modal.full .sgrp .set,.modal.full .sgrp .set2{padding:14px 0}
+.modal.full .hero{margin:40px 0 14px}.modal.full .heroimg{width:128px;height:128px;border-radius:36px}
+.modal.full .big-title{font-size:32px!important;margin:18px 0 14px!important}
+.modal.full .feats{gap:8px;margin-bottom:10px}.modal.full .feats span{font-size:14px;padding:7px 13px}
+.modal.full .ask{margin:30px 0 6px}
+.modal.full .choice{padding:20px 18px;margin-top:14px;background:var(--surface);border-radius:22px}
+.modal.full .choice b{font-size:21px}
+.modal.full .steps{margin:26px 0 24px}.modal.full .rules{gap:12px;margin-bottom:8px}.modal.full .rules div{padding:16px 6px}
+.modal.full .medal{width:140px;height:140px;font-size:70px;margin:34px auto 14px}
+.modal.full .lvname{font-size:52px}.modal.full .kicker{margin-top:12px}
+.modal.full .rounds{margin:18px 0}.modal.full .rounds div{padding:12px 0;font-size:16px}
+.modal.full .lvchips{gap:8px;margin:12px 0}
+.modal.full .tiles,.modal.full .row{margin:20px 0}
+/* el botón principal se ancla abajo; el resto del contenido queda arriba con aire */
+.modal.full .sheet>.btn.go,.modal.full .sheet>.choice:first-of-type{margin-top:auto}
+.modal.full .sheet>:has(+ .btn.go),.modal.full .sheet>:has(+ .choice){margin-bottom:26px}
+.modal.full .sheet>.choice{margin-top:14px}.modal.full .sheet>.ask+.choice{margin-top:auto}
+@media (min-width:700px){.modal.full .sheet>.btn.go{margin-top:36px}.modal.full .sheet>.ask+.choice{margin-top:14px}}
+.modal.full .sheet:has(.hero){justify-content:center;gap:0}
+.modal.full .sheet:has(.hero) .hero{margin:0 0 10px}
+.modal.full .sheet:has(.hero)>.ask+.choice,.modal.full .sheet:has(.hero)>.choice{margin-top:16px}
+.modal.full .sheet:has(.hero)>:has(+ .choice){margin-bottom:0}
+@media (min-width:700px){.modal.full .sheet{justify-content:center}.modal.full .sheet>*{flex:none}.modal.full .sheet>.btn.go{margin-top:36px}}

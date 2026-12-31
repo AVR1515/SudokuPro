@@ -86,6 +86,10 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ Ajustes agrupados en tarjetas (Juego / Sonido / Apariencia) con icono por opción
 - ✅ Perfil en *Yo* con rango (Novato → Leyenda), barra de progreso y racha; estadísticas con iconos de color
 
+## Fase 12 – Páginas a pantalla completa ✅
+- ✅ Bienvenida, prueba de nivel, resultado, nuevo juego, menú, ajustes, importar, entrenar y pantallas de victoria/derrota ocupan toda la pantalla (sin fondo oscuro detrás)
+- ✅ Más espacio entre elementos, botón principal anclado abajo y contenido centrado en tableta
+
 ## Pendiente / ideas futuras ⬜
 **Sin servidor, aún por hacer**
 - ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16
