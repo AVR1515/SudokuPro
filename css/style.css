@@ -94,7 +94,7 @@ body.dark .streak svg{color:#9fb2cc}
 .board-col{flex:none}
 .panel{flex:1;max-width:560px;min-width:280px;display:flex;flex-direction:column;gap:22px}
 .boardwrap{position:relative;width:calc(var(--bs) + 6px);height:calc(var(--bs) + 6px)}
-#board{display:grid;grid-template-columns:repeat(9,1fr);width:100%;height:100%;border:3px solid var(--line-d);background:var(--surface)}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));width:100%;height:100%;border:3px solid var(--line-d);background:var(--surface)}
 .cell{position:relative;display:grid;place-items:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
   font-size:calc(var(--bs)/9*.6);line-height:1;cursor:pointer;background:var(--surface);color:var(--user)}
 .cell:nth-child(9n){border-right:0}
@@ -140,15 +140,26 @@ body.dark .tool{color:#9fb2cc}
 .num.done{visibility:hidden}
 .num small{position:absolute;right:8px;bottom:4px;font-size:13px;color:var(--muted);font-weight:600}
 
-/* Tablet/teléfono vertical */
-#game.port .gamebody{flex-direction:column;justify-content:flex-start;gap:12px;padding-top:6px}
-#game.port .panel{width:100%;max-width:640px;gap:12px}
-#game.port .numpad{grid-template-columns:repeat(9,1fr);gap:5px}
-#game.port .num{font-size:clamp(28px,8vw,48px);aspect-ratio:1/1.5;border-radius:9px}
+/* Tablet/teléfono vertical: el contenido se reparte para ocupar toda la pantalla */
+body.ingame{background:var(--surface)}
+.st-time{display:none}
+#game.port .st-best{display:none}
+#game.port .st-time{display:flex;text-align:center;align-items:center}
+#game.port .stats>div.c{text-align:center;align-items:center}
+#game.port .clock{display:none}
+#game.port .gamebody{flex-direction:column;justify-content:space-evenly;gap:0;padding:0 6px calc(6px + env(safe-area-inset-bottom))}
+#game.port .board-col{display:flex;justify-content:center}
+#game.port .panel{width:100%;max-width:640px;gap:0;flex:none;justify-content:space-evenly;align-self:center;padding:0 8px}
+#game.port .stats{margin:0 0 clamp(8px,2vh,22px)}
+#game.port .val{font-size:clamp(18px,5vw,28px)}
+#game.port .lbl{font-size:clamp(13px,3.6vw,17px)}
+#game.port .tools{margin-bottom:clamp(10px,3vh,32px)}
+#game.port .tool{font-size:clamp(13px,3.6vw,17px);gap:8px}
+#game.port .tool svg{width:clamp(30px,8vw,42px);height:clamp(30px,8vw,42px)}
+#game.port .numpad{grid-template-columns:repeat(9,1fr);gap:clamp(3px,1.2vw,8px)}
+#game.port .num{font-size:clamp(28px,8vw,46px);aspect-ratio:auto;height:clamp(66px,11.5vh,128px);border-radius:10px}
 #game.port .num small{display:none}
-#game.port .tool svg{width:30px;height:30px}
-#game.port .panel{order:2}
-#game.port .stats{order:-1}
+#game.port .topbar{min-height:56px;padding:6px 10px}
 
 /* ---------- Páginas ---------- */
 .page-title{margin:22px 0 12px;text-align:center;font-size:30px}

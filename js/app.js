@@ -46,6 +46,7 @@
   /* ---------- Pantallas ---------- */
   function show(name) {
     tab = name;
+    document.body.classList.toggle('ingame', name === 'game');
     ['home', 'game', 'daily', 'me'].forEach((s) => $('#' + s).classList.toggle('hidden', s !== name));
     $('#tabs').classList.toggle('hidden', name === 'game');
     $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
@@ -166,7 +167,7 @@
     $('#tHint').disabled = !st.unlimitedHints && G.hints <= 0;
     $('#tUndo').disabled = !hist.length;
     $('#clock').style.display = st.timer ? '' : 'none';
-    $('#clock').textContent = fmt(G.t);
+    $('#clock').textContent = fmt(G.t); $('#stTime').textContent = fmt(G.t);
     $('#pauseCover').classList.toggle('hidden', !G.paused);
     $('#btnPause use').setAttribute('href', G.paused ? '#i-play' : '#i-pause');
   }
@@ -348,7 +349,7 @@
     const w = g.clientWidth, h = g.clientHeight;
     const land = w / Math.max(h, 1) > 1.2;
     game.classList.toggle('port', !land);
-    let bs = land ? Math.min(h - 24, w * 0.6) : Math.min(w - 16, h - 250);
+    let bs = land ? Math.min(h - 24, w * 0.6) : Math.min(w - 12, h - 300);
     bs = Math.max(250, Math.min(bs, 820));
     document.documentElement.style.setProperty('--bs', Math.floor(bs / 9) * 9 + 'px');
   }
@@ -399,7 +400,7 @@
   /* ---------- Cronómetro y persistencia ---------- */
   setInterval(() => {
     if (tab === 'game' && G && !G.over && !G.paused && !document.hidden) {
-      G.t++; $('#clock').textContent = fmt(G.t); if (G.t % 5 === 0) save();
+      G.t++; $('#clock').textContent = fmt(G.t); $('#stTime').textContent = fmt(G.t); if (G.t % 5 === 0) save();
     }
   }, 1000);
   document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over) { save(); } });

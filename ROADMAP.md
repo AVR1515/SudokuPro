@@ -46,6 +46,11 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ⬜ Probar la instalación en la tableta real
 - ⬜ Ajustar detalles visuales comparando con la tableta
 
+## Fase 6b – Móvil vertical ✅
+- ✅ Contenido repartido para ocupar toda la pantalla (sin hueco abajo)
+- ✅ Cronómetro movido a la fila de estadísticas; barra superior limpia
+- ✅ Corregido: filas vacías del tablero ya no se aplastan
+
 ## Fase 7 – Mejoras de juego ⬜
 - ⬜ Pista inteligente que explica la técnica (no solo revela el número)
 - ⬜ Resaltar candidatos automáticos (botón «notas automáticas»)
@@ -63,3 +68,37 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ⬜ Tests automáticos en GitHub Actions (generador + pruebas de interfaz)
 - ⬜ Accesibilidad: lector de pantalla, alto contraste, tamaño de fuente
 - ⬜ Idiomas (ES / EN)
+
+## Ideas para superar a otros Sudoku (por priorizar)
+**Estadísticas y análisis**
+- ⬜ Gráficas de progreso: tiempos por nivel, tendencia semanal, mapa de calor de días jugados
+- ⬜ Análisis de tus errores: qué dígitos/técnicas fallas más
+- ⬜ Repetición de la partida (replay) y resumen post-partida
+- ⬜ Tiempo «limpio» (sin pistas ni errores) separado del tiempo total
+
+**Ranking y competición (requiere un pequeño backend o Supabase/Firebase gratuito)**
+- ⬜ Ranking del reto diario (mismo puzzle para todos, mejor tiempo)
+- ⬜ Partidas clasificatorias con puntos tipo ELO por nivel
+- ⬜ Duelos contra amigos con un enlace/código (mismo puzzle, quién termina antes)
+- ⬜ Ranking local sin servidor: tus mejores 10 tiempos por nivel
+
+**Aprendizaje**
+- ⬜ Pistas que enseñan la técnica (naked/hidden pairs, X-Wing…) con la explicación visual
+- ⬜ Modo práctica: puzzles diseñados para entrenar una técnica concreta
+- ⬜ Verificar el tablero / «¿voy bien?» sin revelar la solución
+
+**Jugabilidad**
+- ⬜ Importar un puzzle (periódico/foto) escribiendo o escaneando los números
+- ⬜ Variantes: Diagonal, Killer, Irregular (Jigsaw), 6×6, 16×16
+- ⬜ Autocompletar notas, candidatos resaltados, resaltado de pares
+- ⬜ Contrarreloj, «sin errores», maratón de 5 puzzles
+- ⬜ Logros, insignias y metas semanales
+
+**Personalización**
+- ⬜ Temas de color, tamaño de fuente, alto contraste y modo daltónico
+- ⬜ Sonidos, vibración y música ambiental opcionales
+
+**Datos y dispositivos**
+- ⬜ Exportar/importar progreso entre dispositivos (JSON o código QR)
+- ⬜ Sincronización opcional en la nube con inicio de sesión
+- ⬜ Notificación diaria del reto (PWA push)
