@@ -3,6 +3,8 @@
 Sudoku **sin anuncios, gratis y con mapas ilimitados**, instalable como PWA (tableta, móvil, laptop) y publicado con GitHub Pages.
 Tecnología: HTML + CSS + JavaScript puro (sin build, sin dependencias). Todo corre en el navegador y funciona offline.
 
+> **Estado: versión 1.0 cerrada** (fases 0–17 completadas). Las ideas pendientes están al final. Para retomar el proyecto lee primero `CLAUDE.md` y `docs/ARQUITECTURA.md`.
+
 Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 
 ## Fase 0 – Fundamentos ✅
@@ -41,10 +43,9 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ Service worker: funciona **100 % offline** tras la primera visita
 - ✅ Instalable en iPad/iPhone (Compartir → Añadir a pantalla de inicio), Android y Chrome/Edge
 
-## Fase 6 – Publicación ⬜ (siguiente)
-- ⬜ Activar GitHub Pages (Settings → Pages → *Deploy from a branch* → `main` / root)
-- ⬜ Probar la instalación en la tableta real
-- ⬜ Ajustar detalles visuales comparando con la tableta
+## Fase 6 – Publicación ✅
+- ✅ GitHub Pages activo (*Deploy from a branch* → `main` / root): https://avr1515.github.io/SudokuPro/
+- ✅ Detalles visuales ajustados con capturas del móvil y la tableta reales del usuario
 
 ## Fase 6b – Móvil vertical ✅
 - ✅ Contenido repartido para ocupar toda la pantalla (sin hueco abajo)
