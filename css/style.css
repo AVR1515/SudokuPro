@@ -340,3 +340,84 @@ body.cb .cell:not(.given):not(.err){font-weight:600}
 .rounds div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--nav-line);font-size:15px}
 .rounds .no span{color:var(--err)}
 body.ingame .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
+
+/* ====== Rediseño: formularios, ajustes y perfil ====== */
+.sheet{padding:22px 20px 20px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--surface)) 0,var(--surface) 130px)}
+body.dark .sheet{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 16%,var(--surface)) 0,var(--surface) 130px)}
+.shead{display:flex;flex-direction:column;align-items:center;margin-bottom:10px}
+.shead .sico{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;font-size:30px;margin-bottom:8px;
+  background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent)}
+.shead h2{margin:0;font-size:25px}.shead p{margin:4px 0 4px;font-size:15px;line-height:1.35}
+.btn.go{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#7c5ce0));box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 40%,transparent);margin-top:14px}
+.btn.ghost{background:transparent;color:var(--muted);font-weight:600;font-size:16px;padding:11px;margin-top:2px}
+
+/* Bienvenida */
+.hero{display:grid;place-items:center;margin:2px 0 6px}
+.heroimg{width:92px;height:92px;border-radius:26px;box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 45%,transparent);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.big-title{font-size:27px!important;margin:8px 0 8px!important}.big-title span{color:var(--accent)}
+.feats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px}
+.feats span{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--tile);color:var(--blue-d)}
+.ask{font-weight:700;margin:14px 0 4px;color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border-radius:18px;color:var(--text);
+  background:var(--tile);border:2px solid transparent;transition:transform .12s}
+.choice:active{transform:scale(.98)}
+.choice i{font-style:normal;font-size:28px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--c)}
+.choice div{flex:1}.choice b{display:block;font-size:19px}.choice small{color:var(--muted);font-size:14px}
+.choice em{font-style:normal;font-size:28px;color:var(--muted)}
+.c-green{--c:color-mix(in srgb,#2fb98a 28%,transparent);border-color:color-mix(in srgb,#2fb98a 40%,transparent)}
+.c-blue{--c:color-mix(in srgb,#2e86e8 28%,transparent);border-color:color-mix(in srgb,#2e86e8 40%,transparent)}
+
+/* Prueba de nivel: pasos y reglas */
+.steps{display:flex;align-items:center;justify-content:center;margin:12px 0 14px}
+.step{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;flex:none}
+.step i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--c)}
+.step b{font-size:12.5px;margin-top:4px}.step small{font-size:11px;color:var(--muted)}
+.sline{flex:1;height:3px;border-radius:2px;background:var(--nav-line);margin:0 4px 28px;min-width:8px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.rules div{background:var(--tile);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center}
+.rules i{font-style:normal;font-size:24px}.rules b{font-size:14px;margin-top:2px}.rules small{font-size:11.5px;color:var(--muted)}
+
+/* Resultado */
+.medal{width:96px;height:96px;margin:2px auto 6px;border-radius:50%;display:grid;place-items:center;font-size:48px;
+  background:radial-gradient(circle,color-mix(in srgb,var(--c) 35%,transparent),color-mix(in srgb,var(--c) 10%,transparent));box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 45%,transparent),0 10px 30px color-mix(in srgb,var(--c) 40%,transparent);animation:pop .5s}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin-top:6px}
+.lvname{font-size:38px;font-weight:900;line-height:1.1}
+.why{font-size:14.5px!important;margin:6px 0 8px!important}
+.lvchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 4px}
+.lvchips span{font-size:13px;font-weight:700;padding:6px 11px;border-radius:99px;background:var(--tile);color:var(--muted);opacity:.7}
+.lvchips span.on{opacity:1;color:var(--text);background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
+
+/* Lista de niveles / opciones con icono */
+.sheet .lv.dl{display:flex;align-items:center;gap:12px;padding:11px 14px;font-size:18px;border-left:5px solid var(--c);justify-content:flex-start}
+.dbadge{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none;background:color-mix(in srgb,var(--c) 20%,transparent)}
+.dtxt{flex:1;display:flex;flex-direction:column;min-width:0}.dtxt b{font-size:17px}.dtxt small{margin:0!important;align-self:flex-start!important;font-size:13px!important}
+.dstars{font-size:12px;letter-spacing:1px;color:var(--c);flex:none}
+.sheet .lv.dl.locked{border:2px dashed var(--line);border-left:5px solid var(--c);opacity:.62}
+.sheet .lv.dl:not(.locked):active{transform:scale(.98)}
+
+/* Ajustes */
+.sgrp{background:var(--tile);border-radius:18px;padding:4px 14px 6px;margin:12px 0;text-align:left}
+.sgh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);padding:10px 0 4px}
+.sgh i{font-style:normal;font-size:16px}
+.sgrp .set,.sgrp .set2{border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent);padding:10px 0;font-size:16px}
+.sgrp .set:first-of-type,.sgrp .set2:first-of-type{border-top:0}
+.sl{display:flex;align-items:center;gap:10px;min-width:0}
+.si{font-style:normal;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none;background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.sgrp .chips{flex:none}.sgrp .chip{padding:6px 11px;font-size:14px}
+.sgrp .chips.g3{width:auto}
+
+/* Perfil (Yo) */
+.profile{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:16px;margin:10px 0 12px;border-radius:20px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#7c5ce0))}
+.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 3px rgba(255,255,255,.45)}
+.prank{font-size:22px;font-weight:800}.pinfo small{opacity:.9;font-size:13px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.28);margin:5px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:4px}
+.pstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pstats div{background:rgba(255,255,255,.18);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column}
+.pstats b{font-size:17px}.pstats span{font-size:11.5px;opacity:.9}
+.chip.tab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px!important}
+.chip.tab i{font-style:normal;font-size:18px}.chip.tab span{font-size:12px;font-weight:700}
+.tile{position:relative;border-left:4px solid var(--c,transparent);text-align:left!important;padding:10px 12px!important}
+.tile i{font-style:normal;font-size:20px;display:block}

@@ -104,11 +104,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' 
   await p.evaluate(() => { __sudoku.S.settings.unlockAll = true; });
   // 6) Pestaña Yo
   await p.evaluate(() => document.querySelector('[data-tab=me]').click());
-  for (const sub of ['Resumen', 'Gráficas', 'Logros', 'Ajustes']) { await p.click(`#meTabs .chip:text("${sub}")`); await p.waitForTimeout(100); }
-  await p.click('#meTabs .chip:text("Resumen")');
+  for (const sub of ['Resumen', 'Gráficas', 'Logros', 'Ajustes']) { await p.click(`#meTabs .chip:has-text("${sub}")`); await p.waitForTimeout(100); }
+  await p.click('#meTabs .chip:has-text("Resumen")');
   ok(await p.evaluate(() => document.querySelectorAll('.tile').length > 0 && /Victorias/.test(document.body.textContent)), 'resumen de estadísticas');
   await p.screenshot({ path: '/tmp/claude-0/s/234522846653/scratchpad/me.png' });
-  await p.click('#meTabs .chip:text("Logros")'); ok(await p.evaluate(() => document.querySelectorAll('.ach.on').length >= 2), 'logros desbloqueados: ' + await p.evaluate(() => document.querySelectorAll('.ach.on').length));
+  await p.click('#meTabs .chip:has-text("Logros")'); ok(await p.evaluate(() => document.querySelectorAll('.ach.on').length >= 2), 'logros desbloqueados: ' + await p.evaluate(() => document.querySelectorAll('.ach.on').length));
   // backup
   const winsBefore = await p.evaluate(() => __sudoku.S.wins);
   const code = await p.evaluate(async () => { document.querySelector('#meTabs .chip:last-child').click(); document.querySelector('#dCopy').click(); await new Promise((r) => setTimeout(r, 300)); return navigator.clipboard.readText(); });
@@ -138,20 +138,20 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' 
     await fillAll(q); await q.waitForTimeout(300);
     if (r < 3) { ok(await q.evaluate((r) => new RegExp('Ronda ' + (r + 1) + ' superada').test(document.querySelector('#sheet').textContent), r), `prueba: ronda ${r + 1} superada`); await q.click('#pNext'); await q.waitForTimeout(600); }
   }
-  ok(await q.evaluate(() => /Tu nivel: Experto/.test(document.querySelector('#sheet').textContent) && __sudoku.S.baseLevel === 4), 'prueba superada: Experto recomendado y Maestro desbloqueado');
+  ok(await q.evaluate(() => document.querySelector('.lvname').textContent === 'Experto' && __sudoku.S.baseLevel === 4), 'prueba superada: Experto recomendado y Maestro desbloqueado');
   await q.click('#pHome'); await q.click('#btnNew');
   ok(await q.evaluate(() => document.querySelectorAll('.lv.locked').length === 0), 'todos los niveles abiertos tras superar la prueba');
   await q.context().close();
   q = await fresh(); await q.click('#wTest'); await q.click('#pGo'); await q.waitForTimeout(600);
   await fillAll(q); await q.waitForTimeout(300); await q.click('#pNext'); await q.waitForTimeout(600);
   await q.evaluate(() => { __sudoku.G.t = 9999; }); await fillAll(q); await q.waitForTimeout(300);
-  ok(await q.evaluate(() => /Tu nivel: Medio/.test(document.querySelector('#sheet').textContent) && __sudoku.S.baseLevel === 1), 'lento en ronda 2: nivel Medio');
+  ok(await q.evaluate(() => document.querySelector('.lvname').textContent === 'Medio' && __sudoku.S.baseLevel === 1), 'lento en ronda 2: nivel Medio');
   await q.click('#pHome'); await q.click('#btnNew');
   ok(await q.evaluate(() => document.querySelectorAll('.lv.locked').length === 3 && !document.querySelector('[data-lv=medium]').classList.contains('locked')), 'Medio abierto, Difícil+ bloqueados');
   await q.context().close();
   q = await fresh(); await q.click('#wTest'); await q.click('#pGo'); await q.waitForTimeout(600);
   await fillAll(q, 2); await q.waitForTimeout(300);
-  ok(await q.evaluate(() => /Tu nivel: Fácil/.test(document.querySelector('#sheet').textContent) && __sudoku.S.baseLevel === 0), 'dos errores en ronda 1: nivel Fácil');
+  ok(await q.evaluate(() => document.querySelector('.lvname').textContent === 'Fácil' && __sudoku.S.baseLevel === 0), 'dos errores en ronda 1: nivel Fácil');
   await q.context().close();
   console.log('Errores JS:', errs); fails += errs.length ? 1 : 0;
   await b.close(); srv.close(); process.exit(fails ? 1 : 0);

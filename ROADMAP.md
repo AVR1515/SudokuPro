@@ -79,6 +79,13 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ Repetir la prueba desde *Yo → Ajustes* (solo puede subir el nivel) y opción «Desbloquear todos los niveles»
 - ✅ El reto diario siempre está disponible
 
+## Fase 11 – Rediseño visual ✅
+- ✅ Bienvenida con logo, ventajas y dos tarjetas de elección
+- ✅ Prueba de nivel con pasos de colores por ronda, reglas con iconos y medalla de resultado con tu nivel
+- ✅ «Nuevo juego» con iconos, colores y estrellas por dificultad; menú de partida, entrenar e importar con iconos
+- ✅ Ajustes agrupados en tarjetas (Juego / Sonido / Apariencia) con icono por opción
+- ✅ Perfil en *Yo* con rango (Novato → Leyenda), barra de progreso y racha; estadísticas con iconos de color
+
 ## Pendiente / ideas futuras ⬜
 **Sin servidor, aún por hacer**
 - ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16

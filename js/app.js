@@ -179,19 +179,19 @@
   }
   function askNew() {
     const draw = () => {
-      openSheet('<h2>Nuevo juego</h2>' +
-        '<div class="lbl2">Variante</div>' + chips('variant', Object.keys(VAR).map((k) => [k, VAR[k].label]), S.prefs.variant) +
+      openSheet(shead('🧩', 'Nuevo juego') +
+        '<div class="lbl2">Variante</div>' + chips('variant', Object.keys(VAR).map((k) => [k, ({ classic: '🔢 ', diagonal: '❎ ', mini: '🧩 ' })[k] + VAR[k].label]), S.prefs.variant) +
         `<div class="hint2">${VAR[S.prefs.variant].desc}</div>` +
-        '<div class="lbl2">Modo</div>' + chips('mode', Object.keys(MODES).map((k) => [k, MODES[k].label]), S.prefs.mode) +
+        '<div class="lbl2">Modo</div>' + chips('mode', Object.keys(MODES).map((k) => [k, ({ normal: '🎮 ', timed: '⏱️ ', flawless: '🎯 ', marathon: '🏃 ' })[k] + MODES[k].label]), S.prefs.mode) +
         `<div class="hint2">${MODES[S.prefs.mode].desc}</div>` +
         '<div class="lbl2">Dificultad</div>' +
         DIFFS.map((k) => {
           const st = levelState(k);
-          return st.open ? `<button class="lv" data-lv="${k}">${LV[k].label}<small>${LV_DESC[k]}</small></button>`
-            : `<button class="lv locked" data-lv="${k}"><span>🔒 ${LV[k].label}</span><small>${lockText(k)}</small></button>`;
+          return st.open ? `<button class="lv dl" data-lv="${k}" style="--c:${DCOL[k]}"><span class="dbadge">${DEMO[k]}</span><span class="dtxt"><b>${LV[k].label}</b><small>${LV_DESC[k]}</small></span><span class="dstars">${stars(k)}</span></button>`
+            : `<button class="lv dl locked" data-lv="${k}" style="--c:${DCOL[k]}"><span class="dbadge">🔒</span><span class="dtxt"><b>${LV[k].label}</b><small>${lockText(k)}</small></span><span class="dstars">${stars(k)}</span></button>`;
         }).join('') +
         '<div class="two"><button class="btn alt" id="bImport">📥 Importar</button><button class="btn alt" id="bPractice">🎓 Entrenar</button></div>' +
-        '<button class="btn alt" data-close>Cancelar</button>');
+        '<button class="btn ghost" data-close>Cancelar</button>');
       $$('[data-chips] .chip', $('#sheet')).forEach((b) => b.onclick = () => { S.prefs[b.parentNode.dataset.chips] = b.dataset.v; save(); draw(); });
       $$('.lv', $('#sheet')).forEach((b) => b.onclick = () => startGame({ diff: b.dataset.lv }));
       $('#bImport').onclick = importSheet; $('#bPractice').onclick = practiceSheet;
@@ -199,16 +199,16 @@
     draw();
   }
   function importSheet(msg) {
-    openSheet(`<h2>Importar puzzle</h2><p>Pega un Sudoku de 81 casillas (o 36 para 6×6): dígitos y 0 o . para las vacías. Puede venir de un periódico, de un amigo o de un enlace.</p>
+    openSheet(`${shead('📥', 'Importar puzzle', 'Pega 81 casillas (o 36 para 6×6). Usa 0 o . para las vacías.')}
       <textarea id="impTxt" rows="6" placeholder="530070000600195000098000060800060003400803001700020006060000280000419005000080079"></textarea>
       <p class="err" id="impErr">${typeof msg === 'string' ? esc(msg) : ''}</p>
-      <button class="btn" id="impGo">Jugar este puzzle</button><button class="btn alt" data-close>Cancelar</button>`);
+      <button class="btn go" id="impGo">Jugar este puzzle</button><button class="btn ghost" data-close>Cancelar</button>`);
     $('#impGo').onclick = () => { const e = startImported($('#impTxt').value, S.prefs.variant); if (e) $('#impErr').textContent = e; };
   }
   function practiceSheet() {
-    openSheet('<h2>Entrenar técnicas</h2><p>Puzzles preparados para que practiques una técnica concreta. Ya traen las notas automáticas y pistas ilimitadas.</p>' +
-      Object.keys(SHORT).map((k) => `<button class="lv" data-t="${k}">${HINT.TECH[k].name}<small>${HINT.TIPS[k].slice(0, 52)}…</small></button>`).join('') +
-      '<button class="btn alt" data-close>Cancelar</button>');
+    openSheet(shead('🎓', 'Entrenar técnicas', 'Puzzles hechos para practicar una técnica, con notas y pistas ilimitadas.') +
+      Object.keys(SHORT).map((k, i) => `<button class="lv dl" data-t="${k}" style="--c:${Object.values(DCOL)[i % 5]}"><span class="dbadge">${['🔗', '👉', '📦', '🧬', '✖️'][i]}</span><span class="dtxt"><b>${SHORT[k]}</b><small>${HINT.TECH[k].name.replace(/ \(.*\)/, '')}</small></span><span class="dstars">${'★'.repeat(HINT.TECH[k].level)}${'☆'.repeat(3 - HINT.TECH[k].level)}</span></button>`).join('') +
+      '<button class="btn ghost" data-close>Cancelar</button>');
     $$('.lv', $('#sheet')).forEach((b) => b.onclick = () => startPractice(b.dataset.t));
   }
 
@@ -568,21 +568,31 @@
     $('#rpRestart').onclick = () => { k = 0; v.splice(0, v.length, ...r.p.split('').map(Number)); last = -1; playing = true; $('#rpPlay').textContent = '⏸ Pausa'; draw(); };
   }
 
+  /* ---------- Piezas de diseño ---------- */
+  const DCOL = { easy: '#2fb98a', medium: '#2e86e8', hard: '#f59e0b', expert: '#e5566b', master: '#8b5cf6' };
+  const DEMO = { easy: '🌱', medium: '⚡', hard: '🔥', expert: '💎', master: '👑' };
+  const stars = (k) => '★'.repeat(DIFFS.indexOf(k) + 1) + '☆'.repeat(4 - DIFFS.indexOf(k));
+  const shead = (ico, title, sub, col) => `<div class="shead"><div class="sico" style="--c:${col || 'var(--accent)'}">${ico}</div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
+
   /* ---------- Bienvenida y prueba de nivel ---------- */
   const PL_K = [8, 12, 16, 20], PL_SPC = [15, 13, 11, 10];     // casillas por ronda y segundos por casilla
   const plLimit = (r) => PL_K[r] * PL_SPC[r];
   let plRes = [];
   function welcome() {
-    openSheet(`<h2>¡Bienvenido a SudokuPro!</h2><p>Sudoku sin anuncios y con mapas ilimitados. ¿Cómo quieres empezar?</p>
-      <button class="lv big" id="wNew"><span>🌱 Soy nuevo</span><small>Empiezo desde el nivel Fácil</small></button>
-      <button class="lv big" id="wTest"><span>🎯 Ya he jugado antes</span><small>Una prueba rápida me lleva a mi nivel</small></button>`, true);
+    openSheet(`<div class="hero"><img src="icons/icon.svg" alt="" class="heroimg"></div>
+      <h2 class="big-title">¡Hola! Soy <span>SudokuPro</span></h2>
+      <div class="feats"><span>🚫 Sin anuncios</span><span>♾️ Mapas ilimitados</span><span>📴 Sin conexión</span></div>
+      <div class="ask">¿Cómo quieres empezar?</div>
+      <button class="choice c-green" id="wNew"><i>🌱</i><div><b>Soy nuevo</b><small>Empiezo desde Fácil</small></div><em>›</em></button>
+      <button class="choice c-blue" id="wTest"><i>🎯</i><div><b>Ya he jugado</b><small>Prueba rápida para ir a mi nivel</small></div><em>›</em></button>`, true);
     $('#wNew').onclick = () => { S.onboarded = true; save(); closeSheet(); renderHome(); toast('¡Empecemos por Fácil! Gana 3 partidas para subir de nivel', 3500); };
     $('#wTest').onclick = placementIntro;
   }
   function placementIntro() {
-    openSheet(`<h2>Prueba de nivel</h2><p>Resolverás hasta 4 rondas cortas, de Fácil a Experto. Si vas rápido y sin errores subes de ronda.</p>
-      <ul class="plist"><li>Cada ronda trae un puzzle casi resuelto: completa las casillas que faltan</li><li>Máximo 1 error y un tiempo límite por ronda</li><li>No hay pistas ni notas automáticas</li><li>Solo puede subir tu nivel, nunca bajarlo</li></ul>
-      <button class="btn" id="pGo">Empezar</button><button class="btn alt" id="pBack">Volver</button>`, true);
+    openSheet(`${shead('🎯', 'Prueba de nivel', 'Hasta 4 rondas cortas. Sube de ronda si vas rápido y sin errores.')}
+      <div class="steps">${DIFFS.slice(0, 4).map((k, i) => `<div class="step" style="--c:${DCOL[k]}"><i>${i + 1}</i><b>${LV[k].label}</b><small>${PL_K[i]} casillas</small></div>`).join('<span class="sline"></span>')}</div>
+      <div class="rules"><div><i>⏱️</i><b>Rápido</b><small>Tiempo límite</small></div><div><i>🎯</i><b>1 error</b><small>Como máximo</small></div><div><i>🚫</i><b>Sin pistas</b><small>Ni notas auto</small></div></div>
+      <button class="btn go" id="pGo">Empezar prueba</button><button class="btn ghost" id="pBack">Volver</button>`, true);
     $('#pGo').onclick = () => { plRes = []; startPlacement(0); };
     $('#pBack').onclick = () => (S.onboarded ? closeSheet() : welcome());
   }
@@ -616,11 +626,14 @@
   }
   function placementFinish(idx, why) {
     S.baseLevel = Math.max(S.baseLevel || 0, idx); S.onboarded = true; S.game = null; save();
-    const rec = DIFFS[Math.min(idx, 3)], open = DIFFS.filter((k, i) => i <= idx).map((k) => LV[k].label).join(', ');
-    openSheet(`<h2>🎯 Tu nivel: ${LV[rec].label}</h2><p>${why || ''}</p>
-      <div class="rounds">${plRes.map((x) => `<div class="${x.pass ? 'ok' : 'no'}"><span>${x.pass ? '✅' : '❌'} Ronda ${x.r + 1} · ${LV[DIFFS[x.r]].label}</span><b>${fmt(x.t)} · ${x.mist} err.</b></div>`).join('')}</div>
-      <div class="unlock">🔓 Niveles disponibles: <b>${open}</b></div>
-      <button class="btn" id="pPlay">Jugar ${LV[rec].label}</button><button class="btn alt" id="pHome">Ir al inicio</button>`, true);
+    const rec = DIFFS[Math.min(idx, 3)];
+    openSheet(`<div class="medal" style="--c:${DCOL[rec]}"><span>${DEMO[rec]}</span></div>
+      <div class="kicker">TU NIVEL</div><div class="lvname" style="color:${DCOL[rec]}">${LV[rec].label}</div>
+      <p class="why">${why || ''}</p>
+      <div class="rounds">${plRes.map((x) => `<div class="${x.pass ? 'ok' : 'no'}"><span>${x.pass ? '✅' : '❌'} ${LV[DIFFS[x.r]].label}</span><b>${fmt(x.t)} · ${x.mist} err.</b></div>`).join('')}</div>
+      <div class="kicker">NIVELES DISPONIBLES</div>
+      <div class="lvchips">${DIFFS.map((k, i) => `<span class="${i <= idx ? 'on' : ''}" style="--c:${DCOL[k]}">${i <= idx ? DEMO[k] : '🔒'} ${LV[k].label}</span>`).join('')}</div>
+      <button class="btn go" id="pPlay">Jugar ${LV[rec].label}</button><button class="btn ghost" id="pHome">Ir al inicio</button>`, true);
     $('#pPlay').onclick = () => { closeSheet(); startGame({ diff: rec }); };
     $('#pHome').onclick = () => { closeSheet(); show('home'); };
     if (tab === 'game') G.over = true;
@@ -654,17 +667,18 @@
   if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
 
   const SET_GROUPS = [
-    ['Juego', [['hlUnits', 'Resaltar fila, columna y caja'], ['hlSame', 'Resaltar números iguales'], ['showErr', 'Mostrar errores en rojo'], ['autoNotes', 'Borrar notas automáticamente'],
-      ['quick', 'Modo rápido (elige número y toca casillas)'], ['limit', 'Límite de 3 errores'], ['unlimitedHints', 'Pistas ilimitadas'], ['unlockAll', 'Desbloquear todos los niveles'], ['timer', 'Mostrar cronómetro']]],
-    ['Sonido', [['sound', 'Efectos de sonido'], ['vibrate', 'Vibración'], ['music', 'Música ambiental']]],
-    ['Apariencia', [['@themeMode', 'Tema'], ['@palette', 'Color'], ['bigDigits', 'Números grandes'], ['hc', 'Alto contraste'], ['cb', 'Modo daltónico (errores con patrón)']]],
+    ['Juego', '🎮', '#2e86e8', [['hlUnits', '🔆', 'Resaltar fila, columna y caja'], ['hlSame', '🔢', 'Resaltar números iguales'], ['showErr', '🚨', 'Mostrar errores en rojo'], ['autoNotes', '✏️', 'Borrar notas automáticamente'],
+      ['quick', '⚡', 'Modo rápido'], ['limit', '🛡️', 'Límite de 3 errores'], ['unlimitedHints', '💡', 'Pistas ilimitadas'], ['unlockAll', '🔓', 'Desbloquear todos los niveles'], ['timer', '⏱️', 'Mostrar cronómetro']]],
+    ['Sonido', '🔊', '#8b5cf6', [['sound', '🔊', 'Efectos de sonido'], ['vibrate', '📳', 'Vibración'], ['music', '🎵', 'Música ambiental']]],
+    ['Apariencia', '🎨', '#f59e0b', [['@themeMode', '🌓', 'Tema'], ['@palette', '🎨', 'Color'], ['bigDigits', '🔠', 'Números grandes'], ['hc', '◐', 'Alto contraste'], ['cb', '👁️', 'Modo daltónico']]],
   ];
   function settingsHTML() {
-    return SET_GROUPS.map(([g, rows]) => `<div class="grp">${g}</div>` + rows.map(([k, l]) => {
-      if (k === '@themeMode') return `<div class="set2"><span>${l}</span>${chips('themeMode', [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']], S.settings.themeMode)}</div>`;
-      if (k === '@palette') return `<div class="set2"><span>${l}</span><div class="chips" data-chips="palette">${Object.keys(PALETTES).map((p) => `<button class="chip dot ${p === S.settings.palette ? 'on' : ''}" data-v="${p}" style="--c:${PALETTES[p].c}" aria-label="${PALETTES[p].n}" title="${PALETTES[p].n}"></button>`).join('')}</div></div>`;
-      return `<div class="set" data-k="${k}"><span>${l}</span><span class="sw ${S.settings[k] ? 'on' : ''}"></span></div>`;
-    }).join('')).join('');
+    return SET_GROUPS.map(([g, gi, gc, rows]) => `<div class="sgrp"><div class="sgh" style="--c:${gc}"><i>${gi}</i>${g}</div>` + rows.map(([k, ic, l]) => {
+      const lab = `<span class="sl"><i class="si">${ic}</i>${l}</span>`;
+      if (k === '@themeMode') return `<div class="set2">${lab}${chips('themeMode', [['auto', 'Auto'], ['light', '☀️'], ['dark', '🌙']], S.settings.themeMode)}</div>`;
+      if (k === '@palette') return `<div class="set2">${lab}<div class="chips" data-chips="palette">${Object.keys(PALETTES).map((p) => `<button class="chip dot ${p === S.settings.palette ? 'on' : ''}" data-v="${p}" style="--c:${PALETTES[p].c}" aria-label="${PALETTES[p].n}" title="${PALETTES[p].n}"></button>`).join('')}</div></div>`;
+      return `<div class="set" data-k="${k}">${lab}<span class="sw ${S.settings[k] ? 'on' : ''}"></span></div>`;
+    }).join('') + '</div>').join('');
   }
   function bindSettings(root, redraw) {
     $$('.set', root).forEach((r) => r.onclick = () => {
@@ -717,9 +731,18 @@
   }
 
   /* ---------- Tab «Yo» ---------- */
+  const RANKS = [[0, 'Novato', '🌱'], [10, 'Aprendiz', '📘'], [25, 'Jugador', '🎯'], [60, 'Veterano', '🧠'], [150, 'Leyenda', '👑']];
+  function profileHTML() {
+    const w = S.wins; let i = 0; RANKS.forEach((r, k) => { if (w >= r[0]) i = k; });
+    const nx = RANKS[i + 1], pct = nx ? ((w - RANKS[i][0]) / (nx[0] - RANKS[i][0])) * 100 : 100;
+    return `<div class="avatar">${RANKS[i][2]}</div><div class="pinfo"><div class="prank">${RANKS[i][1]}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div><small>${nx ? 'Faltan ' + (nx[0] - w) + ' victorias para ' + nx[1] : '¡Rango máximo!'}</small></div>
+      <div class="pstats"><div><b>🔥 ${streakNow()}</b><span>Racha</span></div><div><b>🏆 ${w}</b><span>Victorias</span></div><div><b>⭐ ${S.best.toLocaleString('es')}</b><span>Mejor</span></div></div>`;
+  }
   function renderMe() {
-    const subs = [['sum', 'Resumen'], ['charts', 'Gráficas'], ['ach', 'Logros'], ['set', 'Ajustes']];
-    $('#meTabs').innerHTML = subs.map(([k, l]) => `<button class="chip ${k === meSub ? 'on' : ''}" data-v="${k}">${l}</button>`).join('');
+    const subs = [['sum', '📊', 'Resumen'], ['charts', '📈', 'Gráficas'], ['ach', '🏅', 'Logros'], ['set', '⚙️', 'Ajustes']];
+    $('#meTabs').innerHTML = subs.map(([k, ic, l]) => `<button class="chip tab ${k === meSub ? 'on' : ''}" data-v="${k}"><i>${ic}</i><span>${l}</span></button>`).join('');
+    $('#meProfile').innerHTML = profileHTML();
     $$('#meTabs .chip').forEach((b) => b.onclick = () => { meSub = b.dataset.v; renderMe(); });
     const body = $('#meBody'); const fv = renderMe.fv || '', fd = renderMe.fd || 'easy';
     const redraw = () => renderMe();
@@ -765,13 +788,13 @@
   /* ---------- Menú de partida ---------- */
   function gameMenu() {
     if (G && !G.over) { G.paused = true; HS = null; render(); }
-    openSheet(`<h2>Menú</h2>
-      <button class="lv" id="mCheck">✅ Verificar tablero<small>¿Voy bien?</small></button>
-      <button class="lv" id="mNotes">✏️ Notas automáticas<small>Candidatos de cada casilla</small></button>
-      <button class="lv" id="mShareP">📤 Compartir este puzzle<small>Enlace para retar a un amigo</small></button>
-      <button class="lv" id="mRestart">↺ Reiniciar partida<small>Mismo puzzle desde cero</small></button>
-      <button class="lv" id="mSet">⚙️ Ajustes<small>Tema, sonido, ayudas…</small></button>
-      <button class="btn" id="mBack">Volver al juego</button>`, true);
+    openSheet(`${shead('☰', 'Menú de partida')}
+      <button class="lv dl" id="mCheck" style="--c:#2fb98a"><span class="dbadge">✅</span><span class="dtxt"><b>Verificar tablero</b><small>¿Voy bien?</small></span></button>
+      <button class="lv dl" id="mNotes" style="--c:#2e86e8"><span class="dbadge">✏️</span><span class="dtxt"><b>Notas automáticas</b><small>Candidatos de cada casilla</small></span></button>
+      <button class="lv dl" id="mShareP" style="--c:#8b5cf6"><span class="dbadge">📤</span><span class="dtxt"><b>Compartir puzzle</b><small>Enlace para retar a un amigo</small></span></button>
+      <button class="lv dl" id="mRestart" style="--c:#f59e0b"><span class="dbadge">↺</span><span class="dtxt"><b>Reiniciar</b><small>Mismo puzzle desde cero</small></span></button>
+      <button class="lv dl" id="mSet" style="--c:#64748b"><span class="dbadge">⚙️</span><span class="dtxt"><b>Ajustes</b><small>Tema, sonido, ayudas…</small></span></button>
+      <button class="btn go" id="mBack">Volver al juego</button>`, true);
     const resume0 = () => { closeSheet(); if (G && !G.over) { G.paused = false; render(); } };
     $('#mBack').onclick = resume0;
     $('#mCheck').onclick = () => { resume0(); checkBoard(); };
@@ -779,7 +802,7 @@
     $('#mShareP').onclick = () => { sharePuzzle(G); };
     $('#mRestart').onclick = () => { closeSheet(); restartGame(); };
     $('#mSet').onclick = () => {
-      const draw = () => { openSheet('<h2>Ajustes</h2>' + settingsHTML() + '<button class="btn" id="sClose">Listo</button>', true); bindSettings($('#sheet'), draw); $('#sClose').onclick = resume0; };
+      const draw = () => { openSheet(shead('⚙️', 'Ajustes') + settingsHTML() + '<button class="btn go" id="sClose">Listo</button>', true); bindSettings($('#sheet'), draw); $('#sClose').onclick = resume0; };
       draw();
     };
   }

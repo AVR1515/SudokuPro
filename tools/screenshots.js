@@ -59,9 +59,9 @@ const sample = () => {
   await p.evaluate(() => { __sudoku.S.settings.palette = 'azul'; }); await p.reload(); await p.waitForTimeout(300);
   await p.click('[data-tab=daily]'); await p.waitForTimeout(150); await p.screenshot({ path: out + '/09-retos-diarios.png' });
   await p.click('[data-tab=me]'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/10-estadisticas-resumen.png', fullPage: false });
-  await p.click('#meTabs .chip:text("Gráficas")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/11-estadisticas-graficas.png' });
-  await p.click('#meTabs .chip:text("Logros")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/12-logros-metas.png' });
-  await p.click('#meTabs .chip:text("Ajustes")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/13-ajustes.png' });
+  await p.click('#meTabs .chip:has-text("Gráficas")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/11-estadisticas-graficas.png' });
+  await p.click('#meTabs .chip:has-text("Logros")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/12-logros-metas.png' });
+  await p.click('#meTabs .chip:has-text("Ajustes")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/13-ajustes.png' });
   await p.evaluate(() => __sudoku.startPractice('xwing')); await p.waitForTimeout(1800); await p.evaluate(() => { __sudoku.G.hints = 99; __sudoku.hint(); }); await p.waitForTimeout(500);
   await p.screenshot({ path: out + '/14-practica-xwing.png' });
   await p.evaluate(() => { __sudoku.applyHint(); const g = __sudoku.G; g.v = g.s.slice(); g.v[g.p.findIndex((x) => !x)] = 0; g.sel = g.p.findIndex((x) => !x); __sudoku.input(g.s[g.sel]); }); await p.waitForTimeout(600);
@@ -73,6 +73,6 @@ const sample = () => {
   await p.evaluate(() => { const g = __sudoku.G; g.hints = 9; __sudoku.hint(); }); await p.waitForTimeout(500); await p.screenshot({ path: out + '/18-pista-movil.png' });
   await p.evaluate(() => { __sudoku.S.settings.themeMode = 'dark'; }); await p.reload(); await p.waitForTimeout(300); await p.click('#btnContinue'); await p.waitForTimeout(500);
   await p.screenshot({ path: out + '/19-juego-movil-oscuro.png' });
-  await p.click('#btnBack'); await p.click('[data-tab=me]'); await p.click('#meTabs .chip:text("Gráficas")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/20-graficas-movil-oscuro.png' });
+  await p.click('#btnBack'); await p.click('[data-tab=me]'); await p.click('#meTabs .chip:has-text("Gráficas")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/20-graficas-movil-oscuro.png' });
   console.log('errores JS:', errs); await b.close(); srv.close();
 })();

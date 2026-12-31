@@ -122,7 +122,8 @@
     const W = H.filter((h) => h.res === 'W'), L = H.filter((h) => h.res === 'L');
     const totalT = W.reduce((a, h) => a + h.t, 0), clean = W.filter(isClean).length;
     const rate = W.length + L.length ? Math.round((W.length / (W.length + L.length)) * 100) : 0;
-    const tile = (l, v) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+    const TI = { 'Victorias': ['🏆', '#f59e0b'], '% victorias': ['📈', '#2fb98a'], 'Racha actual': ['🔥', '#ef6c35'], 'Mejor racha': ['⚡', '#e5566b'], 'Mejor puntuación': ['⭐', '#8b5cf6'], 'Tiempo jugado': ['⏳', '#2e86e8'], 'Sin errores ni pistas': ['✨', '#14b8a6'], 'Maratones': ['🏃', '#64748b'] };
+    const tile = (l, v) => `<div class="tile" style="--c:${TI[l][1]}"><i>${TI[l][0]}</i><b>${v}</b><span>${l}</span></div>`;
     let h = '<div class="tiles">' +
       tile('Victorias', W.length) + tile('% victorias', rate + '%') + tile('Racha actual', streakNow || 0) +
       tile('Mejor racha', S.streak.best || 0) + tile('Mejor puntuación', (S.best || 0).toLocaleString('es')) +
