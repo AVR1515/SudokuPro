@@ -62,6 +62,7 @@
         <button class="pill" id="btnStats">Estadísticas</button>
       </article>
     </div>
+    <div class="weekgoal" id="weekGoal"></div>
     <div class="best">
       <div class="best-l">Mejor puntuación</div>
       <div class="best-v"><svg><use href="#i-trophy"/></svg><span id="bestScore">0</span></div>
@@ -94,7 +95,7 @@
         <div class="stats">
           <div><span class="lbl" id="lblDate">Fecha</span><span class="val" id="stDate">—</span></div>
           <div class="st-best"><span class="lbl">Mejor</span><span class="val"><svg class="ti"><use href="#i-trophy"/></svg><span id="stBest">0</span></span></div>
-          <div class="st-time"><span class="lbl">Tiempo</span><span class="val" id="stTime">00:00</span></div>
+          <div class="st-time" id="stTimeWrap"><span class="lbl">Tiempo</span><span class="val" id="stTime">00:00</span></div>
           <div class="c"><span class="lbl">Puntos</span><span class="val" id="stScore">0</span></div>
           <div class="r"><span class="lbl">Errores</span><span class="val" id="stMist">0/3</span></div>
         </div>
@@ -105,6 +106,7 @@
           <button class="tool" id="tHint"><svg><use href="#i-bulb"/></svg><span>Pista</span><i class="badge" id="hintBadge">3</i></button>
         </div>
         <div class="numpad" id="numpad"></div>
+        <div class="hintbox hidden" id="hintbox"></div>
       </div>
     </div>
   </section>
@@ -127,17 +129,8 @@
   <!-- ============ YO ============ -->
   <section id="me" class="screen hidden">
     <h2 class="page-title">Yo</h2>
-    <div class="me-grid">
-      <div class="panel-card">
-        <h3>Estadísticas</h3>
-        <table class="tbl" id="statTable"></table>
-      </div>
-      <div class="panel-card">
-        <h3>Ajustes</h3>
-        <div id="settingsMe"></div>
-        <button class="pill danger" id="btnReset">Borrar todos mis datos</button>
-      </div>
-    </div>
+    <div class="chips me-tabs" id="meTabs"></div>
+    <div class="me-body" id="meBody"></div>
   </section>
 
   <nav id="tabs">
@@ -151,6 +144,9 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="js/generator.js"></script>
+<script src="js/hints.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/stats.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

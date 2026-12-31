@@ -51,54 +51,36 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ Cronómetro movido a la fila de estadísticas; barra superior limpia
 - ✅ Corregido: filas vacías del tablero ya no se aplastan
 
-## Fase 7 – Mejoras de juego ⬜
-- ⬜ Pista inteligente que explica la técnica (no solo revela el número)
-- ⬜ Resaltar candidatos automáticos (botón «notas automáticas»)
-- ⬜ Más técnicas en el graduador (pares, tríos, X-Wing) para niveles Experto/Maestro más fieles
-- ⬜ Selección de número primero y luego celdas (modo rápido)
-- ⬜ Sonidos y vibración configurables
+## Fase 7 – Mejoras de juego ✅
+- ✅ **Pistas que enseñan**: Único candidato, Único lugar, Pareja desnuda, Pareja/trío apuntador, Línea–caja, Pareja oculta y X-Wing, con explicación y celdas resaltadas (verificadas contra la solución)
+- ✅ Notas automáticas, «Verificar tablero» (¿voy bien?) y reiniciar partida
+- ✅ Modo rápido: elige un número y toca las casillas
+- ✅ Sonidos, vibración y música ambiental (opcionales, generados sin archivos)
 
-## Fase 8 – Más modos ⬜
-- ⬜ Sudoku Diagonal, Killer y Sudoku 6×6 para niños
-- ⬜ Desafíos semanales y logros/insignias
-- ⬜ Partidas «sin errores» y contrarreloj
+## Fase 8 – Más modos ✅
+- ✅ Variantes: **Diagonal** y **Mini 6×6**
+- ✅ Modos: **Contrarreloj**, **Sin errores** y **Maratón de 5**
+- ✅ **Entrenar técnicas**: puzzles preparados para practicar cada técnica
+- ✅ Importar puzzles (texto) y **compartir por enlace** para retar a un amigo
+- ✅ Logros (23) y metas semanales
 
-## Fase 9 – Calidad y extras ⬜
-- ⬜ Exportar / importar progreso (archivo JSON) para pasarlo entre dispositivos
-- ⬜ Tests automáticos en GitHub Actions (generador + pruebas de interfaz)
-- ⬜ Accesibilidad: lector de pantalla, alto contraste, tamaño de fuente
-- ⬜ Idiomas (ES / EN)
+## Fase 9 – Estadísticas y calidad ✅
+- ✅ Gráficas: tiempos recientes, victorias por semana, mapa de calor de días, errores por dígito
+- ✅ Mejores 10 tiempos por nivel, tiempo «limpio», filtro por variante
+- ✅ Repetición de las últimas 10 victorias
+- ✅ Temas de color, modo oscuro neutro/automático, números grandes, alto contraste y modo daltónico
+- ✅ Exportar/importar progreso (código o archivo .json)
+- ✅ Pruebas automáticas: `tools/test-generator.js`, `tools/test-hints.js`, `tools/e2e.js`
 
-## Ideas para superar a otros Sudoku (por priorizar)
-**Estadísticas y análisis**
-- ⬜ Gráficas de progreso: tiempos por nivel, tendencia semanal, mapa de calor de días jugados
-- ⬜ Análisis de tus errores: qué dígitos/técnicas fallas más
-- ⬜ Repetición de la partida (replay) y resumen post-partida
-- ⬜ Tiempo «limpio» (sin pistas ni errores) separado del tiempo total
+## Pendiente / ideas futuras ⬜
+**Sin servidor, aún por hacer**
+- ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16
+- ⬜ Importar un puzzle desde una foto (OCR)
+- ⬜ Código QR para pasar el progreso
+- ⬜ Más técnicas (tríos, Swordfish, XY-Wing)
+- ⬜ Tests en GitHub Actions, idiomas (ES/EN)
 
-**Ranking y competición (requiere un pequeño backend o Supabase/Firebase gratuito)**
-- ⬜ Ranking del reto diario (mismo puzzle para todos, mejor tiempo)
-- ⬜ Partidas clasificatorias con puntos tipo ELO por nivel
-- ⬜ Duelos contra amigos con un enlace/código (mismo puzzle, quién termina antes)
-- ⬜ Ranking local sin servidor: tus mejores 10 tiempos por nivel
-
-**Aprendizaje**
-- ⬜ Pistas que enseñan la técnica (naked/hidden pairs, X-Wing…) con la explicación visual
-- ⬜ Modo práctica: puzzles diseñados para entrenar una técnica concreta
-- ⬜ Verificar el tablero / «¿voy bien?» sin revelar la solución
-
-**Jugabilidad**
-- ⬜ Importar un puzzle (periódico/foto) escribiendo o escaneando los números
-- ⬜ Variantes: Diagonal, Killer, Irregular (Jigsaw), 6×6, 16×16
-- ⬜ Autocompletar notas, candidatos resaltados, resaltado de pares
-- ⬜ Contrarreloj, «sin errores», maratón de 5 puzzles
-- ⬜ Logros, insignias y metas semanales
-
-**Personalización**
-- ⬜ Temas de color, tamaño de fuente, alto contraste y modo daltónico
-- ⬜ Sonidos, vibración y música ambiental opcionales
-
-**Datos y dispositivos**
-- ⬜ Exportar/importar progreso entre dispositivos (JSON o código QR)
-- ⬜ Sincronización opcional en la nube con inicio de sesión
-- ⬜ Notificación diaria del reto (PWA push)
+**Requieren servidor (descartado por ahora)**
+- ⬜ Ranking del reto diario y partidas clasificatorias (ELO)
+- ⬜ Duelos en tiempo real, sincronización en la nube
+- ⬜ Notificaciones push del reto diario

@@ -1,50 +1,63 @@
+/* Genera las capturas de docs/screenshots (usa datos de ejemplo para estadísticas) */
 const { chromium } = require('playwright'); const path = require('path'); const http = require('http'); const fs = require('fs');
-const root = path.join(__dirname, '..'); const out = path.join(root, 'docs', 'screenshots');
-const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', svg: 'image/svg+xml', webmanifest: 'application/manifest+json' };
+const root = path.join(__dirname, '..'), out = path.join(root, 'docs', 'screenshots');
+const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', svg: 'image/svg+xml', webmanifest: 'application/json' };
 const srv = http.createServer((q, r) => { let f = path.join(root, q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[f.split('.').pop()] || 'text/plain' }); r.end(d); }); });
+const sample = () => {
+  const S = __sudoku.S, now = Date.now(), diffs = ['easy', 'medium', 'hard', 'expert'];
+  S.history = []; for (let i = 0; i < 70; i++) { const ts = now - (i * 0.9 + Math.random()) * 864e5; const d = new Date(ts);
+    const dk = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    S.history.push({ d: dk, ts, diff: diffs[i % 4], variant: i % 7 === 0 ? 'diagonal' : 'classic', mode: 'normal', t: 200 + ((i * 53) % 400) + (i % 4) * 150 - i, mist: i % 3 === 0 ? 1 : 0, hints: i % 5 === 0 ? 1 : 0, score: 1500, daily: i % 6 === 0, res: 'W' }); }
+  S.history.reverse(); S.wins = 70; S.best = 20220; S.streak = { last: S.history[S.history.length - 1].d, n: 9, best: 14 };
+  S.errs = { 1: 3, 2: 5, 3: 2, 4: 7, 5: 12, 6: 4, 7: 9, 8: 6, 9: 3 }; S.tech = { xwing: 1, 'naked-pair': 2 }; S.marathons = 1; S.practiceDone = 2;
+  S.daily = { [S.history[S.history.length - 1].d]: { t: 300, score: 1000 } };
+  S.ach = {}; ['first', 'w10', 'w50', 'clean1', 'str3', 'str7', 'hard', 'expert', 'daily7', 'learn', 'marathon', 'practice'].forEach((k) => { S.ach[k] = '2026-12-01'; });
+  S.replays = [{ ts: now, diff: 'hard', variant: 'classic', t: 412, p: '0'.repeat(81), s: '1'.repeat(81), log: [] }];
+};
 (async () => {
-  await new Promise((r) => srv.listen(8123, r)); const url = 'http://localhost:8123/';
-  const b = await chromium.launch(); const errs = [];
-  const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1.5 });
-  const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-  await p.goto(url); await p.waitForTimeout(400);
+  await new Promise((r) => srv.listen(8126, r)); const url = 'http://localhost:8126/', b = await chromium.launch(), errs = [];
+  const mk = async (w, h, dsf, mobile) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, isMobile: !!mobile, hasTouch: !!mobile });
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(url); await p.waitForTimeout(250); return p; };
+  const play = async (p, variant, diff, mode, fill = 18) => {
+    await p.evaluate(([v, m]) => { __sudoku.S.prefs.variant = v; __sudoku.S.prefs.mode = m; }, [variant, mode || 'normal']);
+    await p.click('#btnNew'); await p.click(`[data-lv=${diff}]`); await p.waitForTimeout(500);
+    await p.evaluate((f) => { const g = __sudoku.G; const e = g.v.map((v, i) => v ? -1 : i).filter((i) => i >= 0); e.slice(0, f).forEach((i) => { g.sel = i; __sudoku.input(g.s[i]); }); g.sel = e[f + 4]; __sudoku.render(); }, fill);
+    await p.waitForTimeout(900); };
+  // ----- Tableta -----
+  let p = await mk(1180, 820, 1.5);
+  await p.evaluate(sample); await p.reload(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + '/01-inicio-tablet.png' });
-  await p.click('#btnNew'); await p.waitForTimeout(200);
-  await p.screenshot({ path: out + '/02-nuevo-juego.png' });
-  await p.click('[data-lv=medium]'); await p.waitForTimeout(500);
-  // seleccionar celda vacía y escribir dígitos correctos / notas
-  await p.evaluate(() => { const g = __sudoku.G; const e = g.v.map((v, i) => v ? -1 : i).filter((i) => i >= 0);
-    // rellenar ~20 celdas correctamente
-    e.slice(0, 22).forEach((i) => { g.sel = i; __sudoku.input(g.s[i]); });
-    g.notes = true; e.slice(30, 36).forEach((i) => { g.sel = i; [1, 4, 7].forEach((d) => __sudoku.input(d)); });
-    g.notes = false; g.sel = e[26]; __sudoku.input(g.s[e[26]] % 9 + 1); // error
-    g.sel = e[24]; __sudoku.render(); });
-  await p.waitForTimeout(900); await p.screenshot({ path: out + '/03-juego-tablet.png' });
-  // pausa
-  await p.click('#btnPause'); await p.screenshot({ path: out + '/04-pausa.png' }); await p.click('#btnResume');
-  // ajustes
-  await p.click('#btnGear'); await p.waitForTimeout(150); await p.screenshot({ path: out + '/05-ajustes.png' }); await p.click('#sClose');
-  // modo oscuro
-  await p.evaluate(() => { document.body.classList.add('dark'); }); await p.screenshot({ path: out + '/06-oscuro.png' });
-  await p.click('#btnBack'); await p.screenshot({ path: out + '/12-inicio-oscuro.png' }); await p.click('#btnContinue'); await p.waitForTimeout(200);
-  await p.evaluate(() => { document.body.classList.remove('dark'); });
-  // victoria
-  await p.evaluate(() => { const g = __sudoku.G; g.v = g.s.slice(); g.v[g.p.findIndex((x) => !x)] = 0; g.sel = g.p.findIndex((x) => !x); __sudoku.render(); __sudoku.input(g.s[g.sel]); });
-  await p.waitForTimeout(700); await p.screenshot({ path: out + '/07-victoria.png' });
-  await p.click('#mHome'); await p.click('[data-tab=daily]'); await p.waitForTimeout(150); await p.screenshot({ path: out + '/08-retos-diarios.png' });
-  await p.click('[data-tab=me]'); await p.waitForTimeout(150); await p.screenshot({ path: out + '/09-yo.png' });
-  // teléfono vertical
-  const m = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  const q = await m.newPage(); q.on('pageerror', (e) => errs.push(e.message)); await q.goto(url); await q.waitForTimeout(300);
-  await q.screenshot({ path: out + '/10-inicio-telefono.png' });
-  await q.click('#btnNew'); await q.click('[data-lv=hard]'); await q.waitForTimeout(500);
-  await q.evaluate(() => { const g = __sudoku.G; const e = g.v.map((v, i) => v ? -1 : i).filter((i) => i >= 0); e.slice(0, 15).forEach((i) => { g.sel = i; __sudoku.input(g.s[i]); }); g.sel = e[20]; __sudoku.render(); });
-  await q.waitForTimeout(900); await q.screenshot({ path: out + '/11-juego-telefono.png' });
-  // PWA: SW + offline
-  await p.goto(url); await p.waitForTimeout(800);
-  const sw = await p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()));
-  await ctx.setOffline(true); await p.reload(); const offOk = await p.locator('.logo').count();
-  console.log('SW registrado:', sw, '| carga offline:', offOk === 1, '| errores JS:', errs);
-  await b.close(); srv.close();
+  await p.click('#btnNew'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/02-nuevo-juego.png' });
+  await p.click('[data-lv=hard]'); await p.waitForTimeout(500);
+  await p.evaluate(() => { const g = __sudoku.G; const e = g.v.map((v, i) => v ? -1 : i).filter((i) => i >= 0); e.slice(0, 25).forEach((i) => { g.sel = i; __sudoku.input(g.s[i]); }); g.hints = 9; __sudoku.hint(); });
+  await p.waitForTimeout(900); await p.screenshot({ path: out + '/03-juego-tablet-pista.png' });
+  await p.evaluate(() => { __sudoku.applyHint(); const g = __sudoku.G; g.hints = 9; });
+  await p.evaluate(() => document.querySelector('#hClose')?.click());
+  await p.click('#btnGear'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/04-menu-partida.png' }); await p.click('#mBack');
+  await p.click('#btnPause'); await p.screenshot({ path: out + '/05-pausa.png' }); await p.click('#btnResume');
+  await p.evaluate(() => { __sudoku.S.settings.themeMode = 'dark'; document.querySelector('#btnBack').click(); }); await p.evaluate(() => document.querySelector('#btnContinue').click()); await p.reload(); await p.waitForTimeout(300);
+  await p.click('#btnContinue'); await p.waitForTimeout(400); await p.screenshot({ path: out + '/06-oscuro.png' });
+  await p.evaluate(() => { __sudoku.S.settings.themeMode = 'light'; __sudoku.S.settings.palette = 'verde'; }); await p.reload(); await p.waitForTimeout(300);
+  await play(p, 'diagonal', 'medium'); await p.screenshot({ path: out + '/07-variante-diagonal.png' });
+  await p.click('#btnBack'); await play(p, 'mini', 'easy', 'timed', 10); await p.screenshot({ path: out + '/08-variante-mini-contrarreloj.png' });
+  await p.evaluate(() => { __sudoku.S.settings.palette = 'azul'; }); await p.reload(); await p.waitForTimeout(300);
+  await p.click('[data-tab=daily]'); await p.waitForTimeout(150); await p.screenshot({ path: out + '/09-retos-diarios.png' });
+  await p.click('[data-tab=me]'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/10-estadisticas-resumen.png', fullPage: false });
+  await p.click('#meTabs .chip:text("Gráficas")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/11-estadisticas-graficas.png' });
+  await p.click('#meTabs .chip:text("Logros")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/12-logros-metas.png' });
+  await p.click('#meTabs .chip:text("Ajustes")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/13-ajustes.png' });
+  await p.evaluate(() => __sudoku.startPractice('xwing')); await p.waitForTimeout(1800); await p.evaluate(() => { __sudoku.G.hints = 99; __sudoku.hint(); }); await p.waitForTimeout(500);
+  await p.screenshot({ path: out + '/14-practica-xwing.png' });
+  await p.evaluate(() => { __sudoku.applyHint(); const g = __sudoku.G; g.v = g.s.slice(); g.v[g.p.findIndex((x) => !x)] = 0; g.sel = g.p.findIndex((x) => !x); __sudoku.input(g.s[g.sel]); }); await p.waitForTimeout(600);
+  await p.screenshot({ path: out + '/15-victoria.png' });
+  // ----- Móvil -----
+  p = await mk(390, 844, 2, true);
+  await p.evaluate(sample); await p.reload(); await p.waitForTimeout(300); await p.screenshot({ path: out + '/16-inicio-movil.png' });
+  await play(p, 'classic', 'hard', 'normal', 16); await p.screenshot({ path: out + '/17-juego-movil.png' });
+  await p.evaluate(() => { const g = __sudoku.G; g.hints = 9; __sudoku.hint(); }); await p.waitForTimeout(500); await p.screenshot({ path: out + '/18-pista-movil.png' });
+  await p.evaluate(() => { __sudoku.S.settings.themeMode = 'dark'; }); await p.reload(); await p.waitForTimeout(300); await p.click('#btnContinue'); await p.waitForTimeout(500);
+  await p.screenshot({ path: out + '/19-juego-movil-oscuro.png' });
+  await p.click('#btnBack'); await p.click('[data-tab=me]'); await p.click('#meTabs .chip:text("Gráficas")'); await p.waitForTimeout(200); await p.screenshot({ path: out + '/20-graficas-movil-oscuro.png' });
+  console.log('errores JS:', errs); await b.close(); srv.close();
 })();

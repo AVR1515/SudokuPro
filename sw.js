@@ -1,6 +1,6 @@
 /* SudokuPro – service worker: funciona sin conexión */
-const VERSION = 'sudokupro-v1';
-const ASSETS = ['./', 'index.html', 'css/style.css', 'js/generator.js', 'js/app.js', 'manifest.webmanifest',
+const VERSION = 'sudokupro-v2';
+const ASSETS = ['./', 'index.html', 'css/style.css', 'js/generator.js', 'js/hints.js', 'js/sound.js', 'js/stats.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
