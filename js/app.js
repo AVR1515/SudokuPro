@@ -797,7 +797,18 @@
   applyTheme(); show('home');
   handleHash();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    const hadController = !!navigator.serviceWorker.controller;
+    let pendingReload = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;            // primera instalación: nada que recargar
+      save();
+      if (tab === 'game') { pendingReload = true; toast('Nueva versión lista: se aplicará al volver al inicio', 3500); } else location.reload();
+    });
+    document.addEventListener('click', (e) => { if (pendingReload && e.target.closest('#btnBack')) setTimeout(() => location.reload(), 150); });
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {}));
   }
   window.__sudoku = { get G() { return G; }, get S() { return S; }, startGame, input, render, startPractice, win, openReplay, hint, applyHint, startImported };
 })();
