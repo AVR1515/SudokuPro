@@ -330,6 +330,7 @@
       ${HS.tech !== 'reveal' && HINT.TIPS[HS.tech] ? `<p class="tip">${HINT.TIPS[HS.tech]}</p>` : ''}
       <div class="two"><button class="btn" id="hApply">${HS.place ? 'Colocar ' + HS.digit : 'Aplicar'}</button><button class="btn alt" id="hClose">Cerrar</button></div>`;
     box.classList.remove('hidden'); panel.classList.add('hinting');
+    box.style.top = $('#numpad').offsetTop + 'px';   // en tableta horizontal ocupa el lugar del teclado
     $('#hApply').onclick = applyHint; $('#hClose').onclick = closeHint;
   }
   function closeHint() { HS = null; render(); }

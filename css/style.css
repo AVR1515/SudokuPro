@@ -520,3 +520,12 @@ body.dark .weekgoal{box-shadow:none;border:1px solid var(--nav-line)}
 #game.short .num small{display:none}
 #game.short .hintbox{flex:1;min-height:0;overflow:auto;font-size:14px}
 #game.short .cover{font-size:20px;gap:12px}
+
+/* ====== Tableta en horizontal: panel estable y estadísticas con aire ====== */
+#game:not(.port):not(.short) .panel{position:relative}
+/* la pista ocupa el lugar del teclado sin mover estadísticas ni herramientas */
+#game:not(.port):not(.short) .panel.hinting .numpad{display:grid;visibility:hidden}
+#game:not(.port):not(.short) .panel.hinting .hintbox{position:absolute;left:0;right:0;max-height:calc(100% - 150px);overflow:auto;box-shadow:0 6px 20px rgba(30,60,110,.12)}
+#game:not(.port):not(.short) .stats{gap:14px}
+#game:not(.port):not(.short) .val{font-size:clamp(16px,1.9vw,26px)}
+@media (max-width:1300px){#game:not(.port):not(.short) .st-best .ti{display:none}}

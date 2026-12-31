@@ -97,6 +97,10 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 ## Fase 14 – Teléfono en horizontal ✅
 - ✅ Modo propio para pantallas bajas (< 520 px de alto): tablero a toda la altura, estadísticas y herramientas compactas, teclado numérico que ocupa el espacio restante sin salirse
 
+## Fase 15 – Tableta en horizontal ✅
+- ✅ La pista ocupa el lugar del teclado sin mover estadísticas ni herramientas
+- ✅ Estadísticas con más aire (sin icono de trofeo en paneles estrechos)
+
 ## Pendiente / ideas futuras ⬜
 **Sin servidor, aún por hacer**
 - ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16
