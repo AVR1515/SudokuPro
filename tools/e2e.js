@@ -59,7 +59,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' 
   await start('mini', 'marathon', 'easy');
   for (let k = 1; k <= 5; k++) {
     await p.evaluate(() => { const g = __sudoku.G; g.v = g.s.slice(); g.v[g.p.findIndex((x) => !x)] = 0; g.sel = g.p.findIndex((x) => !x); __sudoku.input(g.s[g.sel]); });
-    await p.waitForTimeout(300);
+    await p.waitForTimeout(2500);
     if (k < 5) { ok(await p.evaluate((k) => new RegExp(`Puzzle ${k}/5`).test(document.querySelector('#sheet').textContent), k), `maratón ${k}/5`); await p.click('#mNext'); await p.waitForTimeout(500); }
   }
   ok(await p.evaluate(() => __sudoku.S.marathons === 1), 'maratón completado');
@@ -93,7 +93,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' 
     await p.evaluate(() => { __sudoku.S.prefs.variant = 'mini'; __sudoku.S.prefs.mode = 'normal'; });
     await p.click('#btnNew'); await p.click('[data-lv=easy]'); await p.waitForTimeout(450);
     await p.evaluate(() => { const g = __sudoku.G; g.v = g.s.slice(); g.v[g.p.findIndex((x) => !x)] = 0; g.sel = g.p.findIndex((x) => !x); __sudoku.input(g.s[g.sel]); });
-    await p.waitForTimeout(250);
+    await p.waitForTimeout(2500);
     const unl = await p.evaluate(() => /Nivel desbloqueado/.test(document.querySelector('#sheet').textContent));
     ok(unl === (k === 3), `victoria Fácil ${k}/3 ${k === 3 ? 'desbloquea Medio' : 'sin desbloqueo aún'}`);
     await p.click('#mHome');

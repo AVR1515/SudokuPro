@@ -370,15 +370,53 @@
     render(); save();
   }
 
+  const UCOL = { row: '#2e86e8', col: '#2fb98a', box: '#f59e0b', diag: '#8b5cf6' };
+  const ULAB = { row: 'Fila', col: 'Columna', box: 'Caja', diag: 'Diagonal' };
+  const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function celebrateUnits(i) {
-    const idx = [];
-    for (const uid of E.unitsOf[i]) { const u = E.units[uid]; if (u.cells.every((k) => G.v[k] === G.s[k])) { idx.push(...u.cells); G.score += (BASE_PTS[G.diff] || 30) * 2; } }
-    if (!idx.length) return false;
-    setTimeout(() => {
-      idx.forEach((k, m) => { const el = cells[k]; el.style.animationDelay = (m % E.n) * 35 + 'ms'; el.classList.add('pop'); });
-      setTimeout(() => idx.forEach((k) => { cells[k].classList.remove('pop'); cells[k].style.animationDelay = ''; }), 900);
-    }, 0);
+    const done = [];
+    for (const uid of E.unitsOf[i]) { const u = E.units[uid]; if (u.cells.every((k) => G.v[k] === G.s[k])) done.push(u); }
+    if (!done.length) return false;
+    const pts = done.length * (BASE_PTS[G.diff] || 30) * 2; G.score += pts;
+    if (!reduced()) requestAnimationFrame(() => {
+      const touched = new Set(), n = E.n;
+      done.forEach((u) => {
+        const at = u.cells.indexOf(i), col = UCOL[u.type] || UCOL.row;
+        u.cells.forEach((k, m) => {
+          const el = cells[k]; if (!el) return;
+          const dist = u.type === 'box' ? Math.max(Math.abs(E.ROW(k) - E.ROW(i)), Math.abs(E.COL(k) - E.COL(i))) * 1.4 : Math.abs(m - at);
+          el.classList.remove('wave'); void el.offsetWidth;
+          el.style.setProperty('--wc', `color-mix(in srgb, ${col} 38%, var(--surface))`); el.style.setProperty('--wcd', col);
+          el.style.animationDelay = Math.round(dist * 60) + 'ms'; el.classList.add('wave'); touched.add(k);
+        });
+      });
+      setTimeout(() => touched.forEach((k) => { cells[k].classList.remove('wave'); cells[k].style.animationDelay = ''; }), 1300);
+      const wrap = $('.boardwrap'), cs = (wrap.clientWidth - 6) / n, r = E.ROW(i), c = E.COL(i);
+      const lab = document.createElement('div'); lab.className = 'fxlabel';
+      lab.innerHTML = (done.length > 1 ? '¡Combo ×' + done.length + '!' : '¡' + ULAB[done[0].type] + ' completa!') + '<b>+' + pts + '</b>';
+      lab.style.setProperty('--c', UCOL[done[0].type] || UCOL.row);
+      lab.style.left = Math.min(Math.max((c + .5) * cs, 70), wrap.clientWidth - 70) + 'px'; lab.style.top = Math.max(r * cs - 4, 10) + 'px';
+      wrap.appendChild(lab); setTimeout(() => lab.remove(), 1400);
+    });
+    vibrate(done.length > 1 ? [25, 30, 25, 30, 40] : [30, 20, 30]);
     return true;
+  }
+  /* Victoria: ola arcoíris por el tablero, brillo y cañones de confeti */
+  function boardFinale() {
+    const wrap = $('.boardwrap'), n = E.n;
+    wrap.classList.add('glow');
+    cells.forEach((el, k) => {
+      const r = E.ROW(k), c = E.COL(k), h = (r + c) * (360 / (2 * n - 1));
+      el.style.setProperty('--wc', `hsl(${h} 90% ${document.body.classList.contains('dark') ? 38 : 78}%)`); el.style.setProperty('--wcd', `hsl(${h} 80% 52%)`);
+      el.style.animationDelay = (r + c) * 70 + 'ms'; el.classList.add('wave', 'big');
+    });
+    const ban = document.createElement('div'); ban.className = 'winbanner'; ban.textContent = '¡Completado!'; wrap.appendChild(ban);
+    setTimeout(() => { wrap.classList.remove('glow'); ban.remove(); cells.forEach((el) => { el.classList.remove('wave', 'big'); el.style.animationDelay = ''; }); }, 2300);
+  }
+  function celebrate(cb) {
+    document.body.classList.add('celebrating');
+    if (!reduced()) { boardFinale(); confetti(); vibrate([60, 40, 60, 40, 120]); }
+    setTimeout(() => { document.body.classList.remove('celebrating'); cb(); }, reduced() ? 150 : 2100);
   }
   function erase() {
     if (!G || G.over || G.paused || G.sel < 0) return;
@@ -459,10 +497,10 @@
     const today = dkey(), y = new Date(); y.setDate(y.getDate() - 1);
     let fresh = [], newBest = false;
     if (G.practice) {
-      S.practiceDone++; S.game = null; fresh = ST.checkAchievements(S); save(); render(); confetti();
-      openSheet(`<h2>🎓 ¡Técnica dominada!</h2><p>${HINT.TECH[G.practice].name}</p>${freshHTML(fresh)}
+      S.practiceDone++; S.game = null; fresh = ST.checkAchievements(S); save(); render();
+      celebrate(() => { openSheet(`<h2>🎓 ¡Técnica dominada!</h2><p>${HINT.TECH[G.practice].name}</p>${freshHTML(fresh)}
         <button class="btn" id="mAgain">Otro ejercicio</button><button class="btn alt" id="mHome">Inicio</button>`, true);
-      $('#mAgain').onclick = () => { closeSheet(); practiceSheet(); }; $('#mHome').onclick = () => { closeSheet(); show('home'); };
+      $('#mAgain').onclick = () => { closeSheet(); practiceSheet(); }; $('#mHome').onclick = () => { closeSheet(); show('home'); }; });
       return;
     }
     newBest = G.score > S.best; if (newBest) S.best = G.score;
@@ -486,7 +524,8 @@
       }
     }
     fresh = ST.checkAchievements(S);
-    S.game = null; save(); render(); confetti();
+    S.game = null; save(); render();
+    celebrate(() => {
     const shareBtn = '<button class="btn alt" id="mShare">📤 Compartir</button>';
     const replayBtn = '<button class="btn alt" id="mReplay">▶ Ver repetición</button>';
     const head = G.daily ? 'Reto del ' + dayLabel(G.daily) : LV[G.diff].label + (G.variant !== 'classic' ? ' · ' + VAR[G.variant].label : '');
@@ -505,6 +544,7 @@
     if ($('#mShare')) $('#mShare').onclick = () => shareResult(done);
     if ($('#mReplay')) $('#mReplay').onclick = () => openReplay(S.replays[0]);
     $('#mHome').onclick = () => { closeSheet(); show('home'); };
+    });
   }
   const freshHTML = (a) => (a.length ? '<div class="fresh">' + a.map((x) => `<div>${x.ico} <b>${x.n}</b><small>${x.d}</small></div>`).join('') + '</div>' : '');
 
@@ -527,13 +567,28 @@
     $('#mHome').onclick = () => { recordLoss(); G.over = true; S.game = null; save(); closeSheet(); show('home'); };
   }
   function confetti() {
-    const cols = ['#2e86e8', '#f4b400', '#e55c6c', '#46d3b3', '#ff8a1f'];
-    for (let i = 0; i < 70; i++) {
-      const c = document.createElement('div'); c.className = 'confetti';
-      c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
-      c.style.animationDuration = 2 + Math.random() * 2.2 + 's'; c.style.animationDelay = Math.random() * .6 + 's';
-      document.body.appendChild(c); setTimeout(() => c.remove(), 5200);
+    if (reduced()) return;
+    const cols = ['#2e86e8', '#f4b400', '#e55c6c', '#46d3b3', '#ff8a1f', '#8b5cf6', '#ffffff'], W = innerWidth, H = innerHeight, glyph = ['⭐', '✨', '🎉'];
+    const piece = (x0, y0, dx, dy, delay, dur) => {
+      const c = document.createElement('div'), k = Math.random(); c.className = 'confetti2';
+      if (k < .12) c.textContent = glyph[Math.floor(Math.random() * 3)];
+      else { c.style.background = cols[Math.floor(Math.random() * cols.length)]; c.style.width = 7 + Math.random() * 8 + 'px'; c.style.height = k < .5 ? c.style.width : 12 + Math.random() * 8 + 'px'; if (k < .4) c.style.borderRadius = '50%'; }
+      c.style.left = x0 + 'px'; c.style.top = y0 + 'px'; document.body.appendChild(c);
+      const rot = (Math.random() - .5) * 1440;
+      const an = c.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(.6)', opacity: 1 },
+        { transform: `translate(${dx}px,${dy}px) rotate(${rot / 2}deg) scale(1)`, opacity: 1, offset: .42, easing: 'cubic-bezier(.2,.6,.4,1)' },
+        { transform: `translate(${dx * 1.25}px,${dy + H * .9}px) rotate(${rot}deg) scale(.9)`, opacity: .9 }], { duration: dur, delay, fill: 'forwards', easing: 'cubic-bezier(.5,0,.9,.6)' });
+      an.onfinish = () => c.remove();
+    };
+    // cañones desde las dos esquinas inferiores
+    for (let i = 0; i < 55; i++) {
+      const a = Math.random() * 1.1 + .35, sp = (.45 + Math.random() * .55) * Math.min(H, 900);
+      piece(0, H, Math.cos(a) * sp * .9, -Math.sin(a) * sp, Math.random() * 250, 2600 + Math.random() * 1200);
+      piece(W, H, -Math.cos(a) * sp * .9, -Math.sin(a) * sp, Math.random() * 250, 2600 + Math.random() * 1200);
     }
+    // lluvia desde arriba, un poco después
+    for (let i = 0; i < 50; i++) piece(Math.random() * W, -20, (Math.random() - .5) * 120, 40 + Math.random() * 60, 500 + Math.random() * 900, 2800 + Math.random() * 1500);
   }
 
   /* ---------- Compartir ---------- */

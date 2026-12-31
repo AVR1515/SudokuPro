@@ -101,6 +101,11 @@ Leyenda: ✅ hecho · 🚧 en curso · ⬜ pendiente
 - ✅ La pista ocupa el lugar del teclado sin mover estadísticas ni herramientas
 - ✅ Estadísticas con más aire (sin icono de trofeo en paneles estrechos)
 
+## Fase 16 – Animaciones de juego ✅
+- ✅ Fila, columna, caja y diagonal completas: ola de color (azul/verde/naranja/morado) que se expande desde la casilla colocada, con cartel flotante de puntos y «¡Combo ×N!»
+- ✅ Victoria: ola arcoíris diagonal sobre el tablero, brillo dorado, banner «¡Completado!» y cañones de confeti desde las esquinas (con estrellas y serpentinas) antes de los resultados
+- ✅ Vibración en móviles y respeto de «reducir movimiento» del sistema
+
 ## Pendiente / ideas futuras ⬜
 **Sin servidor, aún por hacer**
 - ⬜ Variantes Killer, Irregular (Jigsaw) y 16×16
