@@ -160,7 +160,8 @@
 
   /* ---------- Hoja «Nuevo juego» ---------- */
   function chips(name, opts, cur) {
-    return `<div class="chips" data-chips="${name}">` + opts.map(([k, l]) => `<button class="chip ${k === cur ? 'on' : ''}" data-v="${k}">${l}</button>`).join('') + '</div>';
+    const g = name === 'mode' ? 'g2' : { 2: 'g2', 3: 'g3', 4: 'g4', 5: 'g5', 6: 'g3' }[opts.length] || '';
+    return `<div class="chips ${g}" data-chips="${name}">` + opts.map(([k, l]) => `<button class="chip ${k === cur ? 'on' : ''}" data-v="${k}">${l}</button>`).join('') + '</div>';
   }
   function askNew() {
     const draw = () => {
